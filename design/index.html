@@ -21,7 +21,7 @@
     color: var(--ink);
     font-family: -apple-system, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
     min-height: 100vh;
-    padding: 48px;
+    padding: 78px 48px 48px;
   }
   h1 { font-size: 22px; font-weight: 600; }
   .sub { color: var(--muted); font-size: 13px; margin: 6px 0 36px; }
@@ -453,10 +453,69 @@
   .chips .chip { padding: 0 10px; font-size: 13px; white-space: nowrap; flex: none; gap: 4px; }
   .cat-hide { display: none !important; }
   .m-empty { text-align: center; color: var(--muted); font-size: 13px; font-weight: 400; padding: 60px 0; display: none; grid-column: 1 / -1; }
+
+  /* ---------- 常驻缩放工具条（不随画布缩放） ---------- */
+  #stage { transform-origin: 0 0; }
+  .zoom-bar {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    z-index: 9999;
+    display: flex; align-items: center; gap: 3px;
+    padding: 6px 10px;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,.06);
+    border-radius: 20px;
+    box-shadow: 0 6px 22px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.07);
+    font-family: inherit; font-size: 14px; color: var(--ink);
+    user-select: none;
+  }
+  .zoom-bar button {
+    width: 28px; height: 28px; padding: 0;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    border: 0; border-radius: 50%; background: transparent;
+    color: var(--ink); font-family: inherit; font-size: 18px; line-height: 1;
+    cursor: pointer; flex: none;
+  }
+  .zoom-bar button:hover { background: #f0f2f1; }
+  .zoom-bar button:active { background: #e1e6e3; }
+  .zoom-bar button:focus-visible, .zoom-bar input:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+  .zoom-bar .z-field { display: flex; align-items: baseline; gap: 1px; padding: 0 1px; }
+  .zoom-bar .z-field input {
+    width: 46px; height: 28px; padding: 0 3px;
+    border: 1px solid transparent; border-radius: 8px;
+    background: transparent; text-align: right;
+    font-family: inherit; font-size: 14px; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink); outline: none;
+  }
+  .zoom-bar .z-field input:hover { border-color: var(--line); }
+  .zoom-bar .z-field input:focus { border-color: var(--green); background: #fff; box-shadow: 0 0 0 2px rgba(7,193,96,.15); }
+  .zoom-bar .z-field .unit { font-size: 12px; color: var(--muted); }
+  .zoom-bar .z-sep { width: 1px; height: 18px; margin: 0 5px; background: var(--line); }
+  .zoom-bar .z-reset { width: auto; padding: 0 9px; border-radius: 14px; font-size: 13px; }
+  .zoom-bar .z-reset .ico { font-size: 16px; line-height: 1; }
+  .zoom-bar .z-tip { font-size: 11px; color: var(--muted); padding: 0 4px 0 2px; white-space: nowrap; }
+  .zoom-bar .z-tip b { color: #777; font-weight: 600; }
 </style>
 </head>
 <body>
 
+<!-- 常驻缩放工具条：比例数字可直接输入 -->
+<div class="zoom-bar" id="zoomBar" role="group" aria-label="画布缩放">
+  <button type="button" id="zMinus" title="缩小 10%" aria-label="缩小">−</button>
+  <div class="z-field">
+    <input id="zInput" type="text" inputmode="decimal" value="100" spellcheck="false" autocomplete="off"
+           title="输入 25–300 的百分比（如 75），回车生效；也可输入 0.75 表示 75%"
+           aria-label="缩放比例百分比，可手动输入">
+    <span class="unit">%</span>
+  </div>
+  <button type="button" id="zPlus" title="放大 10%" aria-label="放大">+</button>
+  <span class="z-sep"></span>
+  <button type="button" class="z-reset" id="zReset" title="重置为 100%"><span class="ico" aria-hidden="true">⟳</span> 重置</button>
+  <span class="z-sep"></span>
+  <span class="z-tip">可输入 <b>25–300</b> · ⌘/Ctrl + 滚轮</span>
+</div>
+
+<div id="stage">
 <h1>WX_MiniProgram · 互助会</h1>
 <p class="sub">Customer Facing · 加载页 → 登录页 → 主页（可点击：微信一键登录 / 手机号登录 进入主页，点击分类卡片有提示）</p>
 
@@ -738,6 +797,7 @@
   </div>
 </div>
 </div>
+</div><!-- /#stage -->
 
 <div class="toast" id="toast"></div>
 
@@ -1199,6 +1259,72 @@
   renderDetail(GROUPS[0], 0); // default content so the detail page is never empty
   renderUpcoming(GROUPS[1], 1); // default upcoming page
   renderCircle(GROUPS[3], 3);   // default 圆桌 room
+
+  /* ---------- 常驻缩放工具条（数字可手动输入） ---------- */
+  (function () {
+    const MIN = 25, MAX = 300, STEP = 10, DEFAULT = 100;
+    const KEY = 'supportgroup-design-zoom';
+    const stage = document.getElementById('stage');
+    const input = document.getElementById('zInput');
+    let z = DEFAULT;
+
+    const clamp = n => Math.min(MAX, Math.max(MIN, n));
+    const fmt = n => String(+n.toFixed(1));
+
+    function render() {
+      // zoom 会让浏览器自动调整布局尺寸与滚动区域；工具条在 #stage 之外，不受影响
+      stage.style.zoom = z / 100;
+      input.value = fmt(z);
+      try { localStorage.setItem(KEY, fmt(z)); } catch (e) {}
+    }
+    function setZoom(n) {
+      z = clamp(Math.round(n * 10) / 10);
+      render();
+    }
+    function commit() {
+      const raw = input.value.replace(/[％%\s]/g, '').replace(/，/g, '.');
+      let n = parseFloat(raw);
+      if (!isFinite(n) || n <= 0) { input.value = fmt(z); return; } // 无效输入还原为当前值
+      if (n < 5) n *= 100;                                          // 0.75 → 75%
+      setZoom(n);
+    }
+
+    input.addEventListener('focus', () => input.select());
+    input.addEventListener('input', () => { input.value = input.value.replace(/[^\d.％%]/g, ''); });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); commit(); input.blur(); }
+      else if (e.key === 'Escape') { input.value = fmt(z); input.blur(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setZoom(z + STEP); input.select(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); setZoom(z - STEP); input.select(); }
+    });
+    input.addEventListener('blur', commit);
+
+    document.getElementById('zMinus').addEventListener('click', () => setZoom(z - STEP));
+    document.getElementById('zPlus').addEventListener('click', () => setZoom(z + STEP));
+    document.getElementById('zReset').addEventListener('click', () => setZoom(DEFAULT));
+
+    // ⌘/Ctrl + 滚轮缩放
+    document.addEventListener('wheel', e => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      setZoom(z + (e.deltaY < 0 ? STEP : -STEP));
+    }, { passive: false });
+
+    // + / - / ⌘0 快捷键（输入框内不拦截）
+    document.addEventListener('keydown', e => {
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if ((e.ctrlKey || e.metaKey) && e.key === '0') { e.preventDefault(); setZoom(DEFAULT); return; }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === '+' || e.key === '=') { e.preventDefault(); setZoom(z + STEP); }
+      else if (e.key === '-' || e.key === '_') { e.preventDefault(); setZoom(z - STEP); }
+    });
+
+    let saved = NaN;
+    try { saved = parseFloat(localStorage.getItem(KEY)); } catch (e) {}
+    z = (isFinite(saved) && saved > 0) ? clamp(saved) : DEFAULT;
+    render();
+  })();
 </script>
 </body>
 </html>
