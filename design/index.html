@@ -295,7 +295,14 @@
   .r-input .send { height: 40px; padding: 0 14px; border-radius: 8px; border: 0; background: var(--green); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
 
   /* ---------- Branch row + Upcoming (未开始) ---------- */
-  .flow-col { width: max-content; }
+  .flow-col { width: max-content; position: relative; }
+
+  /* ---------- 连线：Group Detail（真人主持） → Live Room ---------- */
+  .flow-links { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; overflow: visible; }
+  .flow-links .halo { fill: none; stroke: #eceff1; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+  .flow-links .link { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .flow-links .tagbg { fill: #dcf5e8; }
+  .flow-links .tip { font: 600 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0a8f4a; }
   .flow.row2 { margin-top: 80px; margin-left: 1928px; align-items: flex-start; }
   .branch { position: relative; width: 402px; height: 1px; flex: none; }
   .elbow { position: absolute; left: 201px; top: -78px; width: 281px; height: 543px; border-left: 3px solid var(--green); border-bottom: 3px solid var(--green); border-bottom-left-radius: 18px; pointer-events: none; }
@@ -351,7 +358,6 @@
   .c-ctrl .cb.mic.off i { background: #fff; border-color: var(--line); box-shadow: none; }
   .c-ctrl .cb.sos i { background: #fff5f4; border-color: #f6c4c0; }
   .c-ctrl .cb.leave i { background: #fff0ef; border-color: #f6c4c0; }
-  .tag-circle { left: auto !important; right: 8px; }
 
   .toast {
     position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%) translateY(20px);
@@ -377,11 +383,10 @@
   .f-input, .f-sel { height: 44px; }
   .f-ta { height: 72px; padding: 10px 12px; resize: none; line-height: 1.5; font-size: 14px; }
   .f-input:focus, .f-ta:focus, .f-sel:focus { border-color: var(--green); background: #fff; }
-  .f-sugg { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-  .f-sugg button { border: 0; background: var(--green-soft); color: #0a8f4a; font-size: 12px; padding: 5px 10px; border-radius: 12px; cursor: pointer; font-family: inherit; font-weight: 500; }
   .stepper { display: flex; align-items: center; justify-content: center; gap: 22px; }
   .stepper button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 22px; color: var(--ink); cursor: pointer; font-family: inherit; line-height: 1; }
   .stepper button:active { background: var(--green-soft); }
+  .stepper button:disabled { opacity: .35; cursor: not-allowed; background: #fff; }
   .stepper b { font-size: 32px; font-weight: 700; min-width: 70px; text-align: center; font-variant-numeric: tabular-nums; }
   .stepper b small { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 2px; }
   .seg { display: flex; background: var(--home-bg); border-radius: 12px; padding: 3px; gap: 3px; }
@@ -495,6 +500,9 @@
   .zoom-bar .z-reset .ico { font-size: 16px; line-height: 1; }
   .zoom-bar .z-tip { font-size: 11px; color: var(--muted); padding: 0 4px 0 2px; white-space: nowrap; }
   .zoom-bar .z-tip b { color: #777; font-weight: 600; }
+
+  /* 中键拖动画布时的全局状态 */
+  body.panning, body.panning * { cursor: grabbing !important; user-select: none !important; }
 </style>
 </head>
 <body>
@@ -512,7 +520,7 @@
   <span class="z-sep"></span>
   <button type="button" class="z-reset" id="zReset" title="重置为 100%"><span class="ico" aria-hidden="true">⟳</span> 重置</button>
   <span class="z-sep"></span>
-  <span class="z-tip">可输入 <b>25–300</b> · ⌘/Ctrl + 滚轮</span>
+  <span class="z-tip">可输入 <b>25–300</b> · ⌘/Ctrl + 滚轮 · 中键拖动</span>
 </div>
 
 <div id="stage">
@@ -520,6 +528,7 @@
 <p class="sub">Customer Facing · 加载页 → 登录页 → 主页（可点击：微信一键登录 / 手机号登录 进入主页，点击分类卡片有提示）</p>
 
 <div class="flow-col">
+<svg class="flow-links" id="flowLinks" xmlns="http://www.w3.org/2000/svg"></svg>
 <div class="flow" id="flow">
 
   <!-- ===== 1. Loading ===== -->
@@ -758,11 +767,10 @@
           <div class="f-chips" id="f-cat"></div></div>
         <div class="f-card"><h5>主题<i>*</i><small id="f-cnt">0/24</small></h5>
           <input class="f-input" id="f-title" maxlength="24" placeholder="一句话说明这场互助会聊什么">
-          <div class="f-sugg" id="f-sugg"></div>
           <textarea class="f-ta" id="f-desc" maxlength="120" placeholder="简介（选填）：说说规则、适合谁参加" style="margin-top:10px"></textarea></div>
-        <div class="f-card"><h5>参与人数<small>含主持人 · 2–20 人</small></h5>
+        <div class="f-card"><h5>参与人数<small>含主持人 · 2–8 人</small></h5>
           <div class="stepper"><button id="f-minus">−</button><b id="f-max">8<small>人</small></b><button id="f-plus">+</button></div>
-          <div class="f-chips" style="justify-content:center;margin-top:12px" id="f-maxq"></div></div>
+        </div>
         <div class="f-card"><h5>主持人</h5>
           <div class="seg" id="f-host"><button data-v="me" class="on">我来主持</button><button data-v="ai">AI 主持</button></div>
           <div class="f-host" id="f-hostinfo"></div>
@@ -839,17 +847,17 @@
   const GROUPS = [
     { s:'live', t:'戒烟第 3 天 · 互相监督打卡', host:'小林', n:5, max:8, h:150, tag:'已开始 12 分钟', when:'进行中 · 已开始 12 分钟', dur:'45 分钟', g:['#2fbf71','#0b8f55'],
       d:'前三天最难熬。大家轮流说说今天扛住了几次烟瘾、用了什么办法，互相打气，不评判、不说教。' },
-    { s:'soon', t:'夜间烟瘾急救站', host:'小暖', ai:true, n:3, max:10, h:120, tag:'今晚 20:00', when:'今晚 20:00', dur:'60 分钟', g:['#ffb347','#f0700f'],
+    { s:'soon', t:'夜间烟瘾急救站', host:'小暖', ai:true, n:3, max:8, h:120, tag:'今晚 20:00', when:'今晚 20:00', dur:'60 分钟', g:['#ffb347','#f0700f'],
       d:'夜里最容易想抽烟。AI 主持人小暖会带大家做呼吸练习，陪你聊到烟瘾过去，随时回应每个人的消息。' },
-    { s:'full', t:'30 天无烟打卡营', host:'Mia', n:12, max:12, h:170, tag:'已满员', when:'已满员', dur:'30 天', g:['#6e8efb','#4b5fc9'], d:'' },
+    { s:'full', t:'30 天无烟打卡营', host:'Mia', n:8, max:8, h:170, tag:'已满员', when:'已满员', dur:'30 天', g:['#6e8efb','#4b5fc9'], d:'' },
     { s:'live', t:'饭后想来一支？聊聊替代方案', host:'老周', mode:'circle', n:2, max:6, h:110, tag:'已开始 3 分钟', when:'进行中 · 已开始 3 分钟', dur:'30 分钟', g:['#20b2aa','#127c76'],
       d:'饭后、咖啡后、等人的时候最想抽。一起交流口香糖、散步、喝水等替代做法，哪个真有用。' },
     { s:'soon', t:'晨跑戒烟搭子', host:'小雨', n:4, max:8, h:160, tag:'明早 07:30', when:'明早 07:30', dur:'40 分钟', g:['#ff8a65','#d9482b'],
       d:'早起慢跑 + 线上打卡，用运动代替早晨第一支烟。不要求配速，走起来就行。' },
-    { s:'full', t:'戒烟 100 天 · 老烟民经验会', host:'陈叔', n:20, max:20, h:130, tag:'已满员', when:'已满员', dur:'90 分钟', g:['#8e7cc3','#5d4a9c'], d:'' },
+    { s:'full', t:'戒烟 100 天 · 老烟民经验会', host:'陈叔', n:8, max:8, h:130, tag:'已满员', when:'已满员', dur:'90 分钟', g:['#8e7cc3','#5d4a9c'], d:'' },
     { s:'live', t:'压力大想抽烟，来这里聊聊', host:'小暖', ai:true, n:6, max:8, h:140, tag:'已开始 25 分钟', when:'进行中 · 已开始 25 分钟', dur:'60 分钟', g:['#43c6ac','#1d8f78'],
       d:'工作压力大时最想点烟。AI 主持人小暖会引导大家说出压力来源，并给出不用烟的缓解方法。' },
-    { s:'soon', t:'家属支持专场', host:'林姐', n:1, max:12, h:120, tag:'周六 15:00', when:'周六 15:00', dur:'60 分钟', g:['#f6b93b','#d98a06'],
+    { s:'soon', t:'家属支持专场', host:'林姐', n:1, max:8, h:120, tag:'周六 15:00', when:'周六 15:00', dur:'60 分钟', g:['#f6b93b','#d98a06'],
       d:'给正在陪伴家人戒烟的朋友：怎么沟通、怎么在对方复吸时不吵架，一起交流经验。' },
   ];
   // ----- shared avatar helpers (WeChat-style round avatars) -----
@@ -1041,7 +1049,6 @@
     el.innerHTML = `
       <div class="g-cover" style="background:linear-gradient(145deg,${g.g[0]},${g.g[1]})">
         <span class="badge">${g.s === 'live' ? '<i></i>' : ''}${g.tag}</span>
-        ${g.mode === 'circle' ? '<span class="badge tag-circle">圆桌</span>' : ''}
         ${cluster}
       </div>
       <div class="g-body">
@@ -1114,7 +1121,6 @@
   const F = { cat:'戒烟', max:8, host:'me', style:'温柔陪伴', mode:'circle', when:'now', dur:45 };
   const CATS = ['戒烟','戒酒','戒赌','戒网瘾','其他'];
   const CAT_G = { '戒烟':['#2fbf71','#0b8f55'], '戒酒':['#d9a441','#9a6410'], '戒赌':['#e0645f','#a02c28'], '戒网瘾':['#6b7cf5','#3a45b8'], '其他':['#9a88d0','#6150a3'] };
-  const SUGG = { '戒烟':['今晚一起扛住烟瘾','戒烟第 7 天打卡','压力大想抽烟，聊聊'], '戒酒':['今晚不碰酒，互相陪伴','聚会怎么拒绝劝酒','戒酒第 30 天分享'], '戒赌':['忍住不点开 App','欠债焦虑倾诉会','家人信任怎么重建'], '戒网瘾':['今晚早点放下手机','游戏瘾复发急救','替代活动交流'], '其他':['情绪低落互相支持','习惯养成打卡','自由话题'] };
   const $ = id => document.getElementById(id);
   const pad2 = n => String(n).padStart(2, '0');
   const NOW_MIN = 9 * 60 + 41;
@@ -1134,10 +1140,9 @@
   }
   function formDraw() {
     mkChips($('f-cat'), CATS, F.cat, v => { F.cat = v; formDraw(); });
-    $('f-sugg').innerHTML = SUGG[F.cat].map(t => `<button>${t}</button>`).join('');
-    $('f-sugg').onclick = e => { if (e.target.tagName === 'BUTTON') { $('f-title').value = e.target.textContent; $('f-cnt').textContent = `${$('f-title').value.length}/24`; } };
     $('f-max').innerHTML = `${F.max}<small>人</small>`;
-    mkChips($('f-maxq'), [4, 6, 8, 12, 20], F.max, v => { F.max = v; formDraw(); }, v => v + ' 人');
+    $('f-minus').disabled = F.max <= 2;
+    $('f-plus').disabled = F.max >= 8;
     document.querySelectorAll('#f-host button').forEach(b => b.classList.toggle('on', b.dataset.v === F.host));
     document.querySelectorAll('#f-when button').forEach(b => b.classList.toggle('on', b.dataset.v === F.when));
     $('f-hostinfo').innerHTML = F.host === 'me'
@@ -1158,7 +1163,7 @@
   }
   seg($('f-host'), 'host'); seg($('f-when'), 'when');
   $('f-minus').onclick = () => { F.max = Math.max(2, F.max - 1); formDraw(); };
-  $('f-plus').onclick = () => { F.max = Math.min(20, F.max + 1); formDraw(); };
+  $('f-plus').onclick = () => { F.max = Math.min(8, F.max + 1); formDraw(); };
   $('f-title').oninput = () => { $('f-cnt').textContent = `${$('f-title').value.length}/24`; renderConfirm(); };
   $('f-desc').oninput = () => renderConfirm();
   $('f-day').onchange = formDraw; $('f-time').oninput = formDraw;
@@ -1324,6 +1329,94 @@
     try { saved = parseFloat(localStorage.getItem(KEY)); } catch (e) {}
     z = (isFinite(saved) && saved > 0) ? clamp(saved) : DEFAULT;
     render();
+  })();
+
+  /* ---------- 按住鼠标中键拖动画布（平移整个页面） ---------- */
+  (function () {
+    const PAN_BTN = 1; // 1 = 鼠标中键
+    let panning = false;
+    let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+    const editable = t => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+    const scrollX0 = () => window.scrollX || window.pageXOffset || document.documentElement.scrollLeft || 0;
+    const scrollY0 = () => window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+
+    function start(e) {
+      if (e.button !== PAN_BTN || panning || editable(e.target)) return;
+      e.preventDefault();               // 阻止浏览器原生的中键自动滚动 / 中键打开链接
+      panning = true;
+      startX = e.clientX; startY = e.clientY;
+      startLeft = scrollX0(); startTop = scrollY0();
+      document.body.classList.add('panning');
+    }
+    function move(e) {
+      if (!panning) return;
+      e.preventDefault();
+      window.scrollTo(startLeft - (e.clientX - startX), startTop - (e.clientY - startY));
+    }
+    function stop(e) {
+      if (!panning) return;
+      panning = false;
+      document.body.classList.remove('panning');
+      if (e && e.button === PAN_BTN) e.preventDefault();
+    }
+
+    document.addEventListener('mousedown', start, true);
+    document.addEventListener('mousemove', move, true);
+    document.addEventListener('mouseup', stop, true);
+    document.addEventListener('auxclick', e => { if (e.button === PAN_BTN) e.preventDefault(); }, true);
+    document.addEventListener('mouseleave', () => stop(), true);
+    window.addEventListener('blur', () => stop());
+  })();
+
+  /* ---------- 连线：Group Detail（真人主持） → Live Room ---------- */
+  (function () {
+    const col = document.querySelector('.flow-col');
+    const detail = document.getElementById('s-detail');
+    const live = document.getElementById('s-circle');
+    const svg = document.getElementById('flowLinks');
+    if (!col || !detail || !live || !svg) return;
+
+    function draw() {
+      const w = col.offsetWidth, h = col.offsetHeight;
+      if (!w || !h) return;
+
+      // 所有坐标都取布局坐标（offsetLeft/Top），SVG 在 #stage 内，会随缩放一起缩放
+      const dx = detail.offsetLeft + detail.offsetWidth / 2;   // 起点：详情页底部中心
+      const dy = detail.offsetTop + detail.offsetHeight;
+      const lx = live.offsetLeft;                              // 终点：直播间左边缘
+      const ly = live.offsetTop + 180;                        // 落在直播间左上部，避开原有分支线
+      const y1 = dy + 34;                                     // 第一行与第二行之间的空白带
+      const elbow = document.querySelector('.elbow');
+      const trunk = elbow ? elbow.offsetParent.offsetLeft + elbow.offsetLeft : 2129;
+      const ch = trunk - 60;                                  // 主干左侧的空白通道，不穿过任何屏幕
+      const ex = lx - 8, r = 14;
+
+      const d = [
+        `M ${dx} ${dy}`,
+        `L ${dx} ${y1 - r}`,
+        `Q ${dx} ${y1} ${dx - r} ${y1}`,
+        `H ${ch + r}`,
+        `Q ${ch} ${y1} ${ch} ${y1 + r}`,
+        `V ${ly - r}`,
+        `Q ${ch} ${ly} ${ch + r} ${ly}`,
+        `H ${ex}`
+      ].join(' ');
+
+      // 白色衬底让新线跨过原有主干竖线时层次清晰
+      const tagX = ch + 30, tagY = y1 + 12, tagW = 176, tagH = 24;
+      svg.setAttribute('width', w);
+      svg.setAttribute('height', h);
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.innerHTML = `
+        <path class="halo" d="${d}"/>
+        <path class="link" d="${d}"/>
+        <path class="link" d="M ${ex - 11} ${ly - 9} L ${ex} ${ly} L ${ex - 11} ${ly + 9}"/>
+        <rect class="tagbg" x="${tagX}" y="${tagY}" width="${tagW}" height="${tagH}" rx="12"/>
+        <text class="tip" x="${tagX + 12}" y="${tagY + 16}">真人主持 · 点击「加入」</text>`;
+    }
+    draw();
+    window.addEventListener('resize', draw);
   })();
 </script>
 </body>
