@@ -367,6 +367,39 @@
   .c-ctrl .cb.sos i { background: #fff5f4; border-color: #f6c4c0; }
   .c-ctrl .cb.leave i { background: #fff0ef; border-color: #f6c4c0; }
 
+  /* ---------- Live room opening (host states topic & rules before it starts) ---------- */
+  .phone.opening { background: linear-gradient(180deg, #e7f7ee 0%, #f6fbf8 55%, #fff 100%); }
+  .o-main { position: absolute; left: 0; right: 0; top: 104px; bottom: 104px; padding: 14px 20px 0; overflow: hidden; }
+  .o-stage { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .o-avwrap { position: relative; width: 116px; height: 116px; }
+  .o-avwrap .d-av { width: 116px !important; height: 116px !important; box-shadow: 0 0 0 4px #fff, 0 8px 24px rgba(7,193,96,.22); }
+  .o-avwrap.talk::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 2px solid var(--green); animation: ring 1.3s ease-out infinite; }
+  .o-avwrap.talk::after { content: ""; position: absolute; inset: -17px; border-radius: 50%; border: 1px solid rgba(7,193,96,.35); animation: ring 1.9s ease-out infinite .35s; }
+  .o-role { position: absolute; right: -8px; bottom: 0; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 8px; color: #fff; background: var(--green); border: 1.5px solid #fff; }
+  .o-role.a { background: #6a4fd8; }
+  .o-name { margin-top: 16px; font-size: 19px; font-weight: 700; }
+  .o-sub { margin-top: 3px; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .o-state { margin-top: 9px; font-size: 11px; font-weight: 600; color: #0a8f4a; background: var(--green-soft); padding: 4px 11px; border-radius: 11px; display: flex; align-items: center; gap: 6px; }
+  .o-state i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .o-state.live i { background: #f5483b; animation: pulse 1.4s ease-in-out infinite; }
+  .o-card { margin-top: 14px; background: #fff; border-radius: 16px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 16px rgba(0,0,0,.05); }
+  .o-card h5 { font-size: 12px; color: #0a8f4a; font-weight: 700; margin-bottom: 6px; }
+  .o-topic { font-size: 15px; line-height: 1.45; font-weight: 700; }
+  .o-rules { list-style: none; }
+  .o-rules li { font-size: 12px; line-height: 1.55; color: #555; font-weight: 400; padding-left: 14px; position: relative; }
+  .o-rules li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--green); }
+  .o-cap { margin-top: 14px; background: #fff; border-radius: 16px; padding: 12px 14px; min-height: 64px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 16px rgba(0,0,0,.05); }
+  .o-cap .who { font-size: 11px; color: #888; font-weight: 400; margin-bottom: 4px; }
+  .o-cap p { font-size: 13px; line-height: 1.5; color: #1a1a1a; font-weight: 500; min-height: 38px; }
+  .o-cap.idle { opacity: .62; }
+  .o-members { margin-top: 12px; font-size: 11px; color: var(--muted); font-weight: 400; display: flex; align-items: center; gap: 9px; }
+  .o-members .row { display: flex; gap: 5px; }
+  .o-members .d-av { width: 28px !important; height: 28px !important; box-shadow: none; }
+  .o-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 104px; padding: 12px 20px 0; background: rgba(255,255,255,.94); backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
+  .o-bar .btn { width: 100%; height: 48px; }
+  .o-bar .btn.ghost { margin: 0; }
+  .o-bar small { display: block; text-align: center; font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 8px; }
+
   .toast {
     position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%) translateY(20px);
     background: rgba(0,0,0,.82); color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px;
@@ -717,7 +750,29 @@
     <svg width="60" height="24" viewBox="0 0 60 24" fill="none"><path d="M2 12H56" stroke="#07C160" stroke-width="3" stroke-linecap="round"/><path d="M46 3l10 9-10 9" stroke="#07C160" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </div>
 
-  <!-- ===== 6. Live Room · 圆桌（用户围成一圈，主持人在顶部） ===== -->
+  <!-- ===== 6. Live Room · 开场（主持人阐述 topic 与规则） ===== -->
+  <div class="screen-wrap">
+    <div class="screen-label">Live Room · 开场（主持人阐述 topic 与规则）</div>
+    <div class="phone opening" id="s-opening">
+      <div class="time">9:41</div><div class="island"></div>
+      <svg class="signal" width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#000"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#000"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#000"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#000"/></svg>
+      <svg class="battery" width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#000" opacity=".4"/><rect x="2" y="2" width="19" height="9" rx="2.5" fill="#000"/><rect x="24" y="4" width="2" height="5" rx="1" fill="#000" opacity=".4"/></svg>
+      <div class="capsule"><div class="more"><i style="width:4.5px;height:4.5px"></i><i style="width:7px;height:7px"></i><i style="width:4.5px;height:4.5px"></i></div><div class="div"></div><div class="close"><i></i></div></div>
+      <div class="r-head">
+        <div class="l-back" data-go="s-detail"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="t" id="o-title"></div>
+      </div>
+      <div class="o-main" id="o-main"></div>
+      <div class="o-bar" id="o-bar"></div>
+      <div class="home-ind"></div>
+    </div>
+  </div>
+
+  <div class="arrow">
+    <svg width="60" height="24" viewBox="0 0 60 24" fill="none"><path d="M2 12H56" stroke="#07C160" stroke-width="3" stroke-linecap="round"/><path d="M46 3l10 9-10 9" stroke="#07C160" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <!-- ===== 7. Live Room · 圆桌（用户围成一圈，主持人在顶部） ===== -->
   <div class="screen-wrap">
     <div class="screen-label">Live Room · 圆桌（用户围成一圈，主持人在顶部）<span class="variant-switch"><a data-cv="human" class="on">真人主持</a><a data-cv="ai">AI 主持</a></span></div>
     <div class="phone circle" id="s-circle">
@@ -926,7 +981,7 @@
       <div class="left"><b>${g.n}/${g.max} 人</b>${g.max - g.n ? '还差 ' + (g.max - g.n) + ' 人' : '已满员'}</div>
       <button class="btn ${soon ? 'soon' : 'primary'}" id="d-cta">${soon ? '预约提醒（' + g.tag + '）' : '加入互助会'}</button>`;
     const cta = document.getElementById('d-cta');
-    const goRoom = () => { renderCircle(g, i); document.getElementById('s-circle').scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'center' }); };
+    const goRoom = () => { renderOpening(g, i); document.getElementById('s-opening').scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'center' }); };
     cta.addEventListener('click', () => {
       if (cta.classList.contains('joined')) return soon ? show('开始前 10 分钟会提醒你') : goRoom();
       cta.classList.remove('soon', 'primary'); cta.classList.add('joined');
@@ -1052,6 +1107,55 @@
     const idx = a.dataset.cv === 'ai' ? 6 : 3; renderCircle(GROUPS[idx], idx);
   }));
 
+  // ----- Live room opening: host explains today's topic & rules before it formally starts -----
+  let curOpeningI = 3, openingTimer = null;
+  const OPEN_RULES = [
+    '每人发言约 3 分钟，其他人先听，不打断',
+    '想说话点「举手」，按先后顺序来',
+    '不想说可以点「跳过」，没人会催你',
+    '尊重每个人的经历，不评判、不说教'
+  ];
+  function renderOpening(g, i) {
+    curOpeningI = i;
+    clearInterval(openingTimer);
+    const people = Array.from({ length: g.n }, (_, k) => ({ name: NAMES[(i + k + 1) % NAMES.length], seed: i * 3 + k + 1 }));
+    document.getElementById('o-title').innerHTML = `<b>互助会开场</b><small>${g.t}</small>`;
+    document.getElementById('o-main').innerHTML = `
+      <div class="o-stage">
+        <div class="o-avwrap talk">${g.ai ? dAi(116) : hostAv(g, i, 116)}<b class="o-role ${g.ai ? 'a' : ''}">${g.ai ? 'AI' : '主持'}</b></div>
+        <div class="o-name">${g.host}</div>
+        <div class="o-sub">${g.ai ? 'AI 主持人 · 引导开场' : '微信用户 · 本场主持人'}</div>
+        <div class="o-state" id="o-state"><i></i><span>准备开场</span></div>
+      </div>
+      <div class="o-card"><h5>今天的 topic</h5><div class="o-topic">${g.t}</div></div>
+      <div class="o-card"><h5>互助会规则</h5><ul class="o-rules">${OPEN_RULES.map(r => `<li>${r}</li>`).join('')}</ul></div>
+      <div class="o-cap idle" id="o-cap"><div class="who" id="o-cap-who">主持人准备中</div><p id="o-cap-txt">点击下方按钮，主持人向所有参与者阐述 topic 与规则</p></div>
+      <div class="o-members"><div class="row">${people.slice(0, 5).map(p => dAv(p.seed, 28)).join('')}</div><span>${Math.min(g.n + 1, g.max)}/${g.max} 人已到场 · 等待开场</span></div>`;
+    const bar = document.getElementById('o-bar');
+    bar.innerHTML = `<button class="btn primary" id="o-start">开始开场</button><small>主持人确认开场结束后，互助会正式开始</small>`;
+    document.getElementById('o-start').onclick = () => {
+      const state = document.getElementById('o-state');
+      state.classList.add('live'); state.querySelector('span').textContent = '主持人正在阐述';
+      const cap = document.getElementById('o-cap'); cap.classList.remove('idle');
+      document.getElementById('o-cap-who').textContent = `${g.ai ? '' : ''}${g.host} · 正在说话`;
+      const lines = [
+        `大家好，我是今天的主持人${g.host}，欢迎来到这场互助会。`,
+        `今天的 topic 是：${g.t}。`,
+        '规则很简单：每人约 3 分钟，想说话就举手，不想说可以跳过。',
+        '我们不评判、不说教，只分享自己的经历。准备好，就正式开始。'
+      ];
+      let ci = 0;
+      const say = () => { document.getElementById('o-cap-txt').textContent = lines[ci++ % lines.length]; };
+      say(); clearInterval(openingTimer); openingTimer = setInterval(say, 3200);
+      bar.innerHTML = `<button class="btn primary" id="o-start">结束开场 · 正式开始</button><small>结束后将进入圆桌，参与者依次发言</small>`;
+      document.getElementById('o-start').onclick = () => {
+        clearInterval(openingTimer);
+        renderCircle(g, i);
+        document.getElementById('s-circle').scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'center' });
+      };
+    };
+  }
+
   const CTA = { live:'加入', soon:'预约提醒', full:'已满' };
   // Home 分类卡片右下角：进行中 / 未开始 的场数（戒烟取真实列表数据，其余为演示数据）
   function renderCatStats() {
@@ -1115,9 +1219,9 @@
         renderUpcoming(g, i);
         return document.getElementById('s-upcoming').scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'center' });
       }
-      if (g.mode === 'circle') {       // active group in 圆桌 mode → branch (row 3)
-        renderCircle(g, i);
-        return document.getElementById('s-circle').scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'center' });
+      if (g.mode === 'circle') {       // active group in 圆桌 mode → opening first, then circle
+        renderOpening(g, i);
+        return document.getElementById('s-opening').scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'center' });
       }
       renderDetail(g, i);
       document.getElementById('s-detail').scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'center' });
@@ -1330,6 +1434,7 @@
     renderResult(resultFresh);                      // 发布结果页（列表镜像）
     renderDetail(GROUPS[curDetailI], curDetailI);   // 详情页主持人
     renderUpcoming(GROUPS[curUpI], curUpI);         // 未开始详情页
+    renderOpening(GROUPS[curOpeningI], curOpeningI);// 开场页主持人 + 到场成员
     renderCircle(GROUPS[curCircle], curCircle);     // 圆桌里「我」的座位
     formDraw();                                     // 发起页主持人 + 确认弹窗
   }
