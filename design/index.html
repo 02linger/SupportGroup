@@ -349,11 +349,19 @@
   .variant-switch a.on { color: #fff; background: var(--green); text-decoration: none; padding: 1px 8px; border-radius: 9px; }
   .phone.circle { background: linear-gradient(180deg, #e7f7ee 0%, #f6fbf8 55%, #fff 100%); }
   .c-stage { position: absolute; left: 0; right: 0; top: 172px; height: 400px; }
-  .c-ring { position: absolute; left: 201px; top: 200px; width: 280px; height: 280px; margin: -140px 0 0 -140px; border-radius: 50%; border: 1.5px dashed rgba(7,193,96,.4); background: radial-gradient(circle, rgba(7,193,96,.10), rgba(7,193,96,0) 70%); }
-  .c-ring::before, .c-ring::after { content: ""; position: absolute; inset: 40px; border-radius: 50%; border: 1px solid rgba(7,193,96,.18); }
-  .c-ring::after { inset: -22px; animation: ring 3.6s ease-out infinite; border-color: rgba(7,193,96,.25); }
+  /* 所有 Live Room 进行中页面通用：只保留外圈并加粗，整圈顺时针缓慢转动，提示顺时针发言顺位 */
+  .c-ring { position: absolute; left: 201px; top: 200px; width: 280px; height: 280px; margin: -140px 0 0 -140px; border-radius: 50%; border: 3px dashed rgba(7,193,96,.55); background: radial-gradient(circle, rgba(7,193,96,.10), rgba(7,193,96,0) 70%); animation: ringSpin 133.33s linear infinite; }
+  .c-ring::before { content: ""; display: none; position: absolute; inset: 40px; border-radius: 50%; border: 1px solid rgba(7,193,96,.18); }
+  @keyframes ringSpin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
   .c-center { position: absolute; left: 201px; top: 200px; width: 176px; transform: translate(-50%, -50%); text-align: center; }
   .c-center p { font-size: 14px; line-height: 1.5; font-weight: 700; color: var(--ink); }
+  /* 圆心展示互助会当前阶段（主题已在顶部标题栏展示，不再重复） */
+  .c-center .stage-chip { display: inline-block; font-size: 10px; font-weight: 700; color: #0a8f4a; background: var(--green-soft); padding: 2px 9px; border-radius: 9px; margin-bottom: 5px; }
+  .c-center p.stage-name { font-size: 15px; line-height: 1.3; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .c-center small.stage-hint { display: block; font-size: 10px; font-weight: 500; color: var(--muted); margin-top: 4px; }
   .c-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 5px; width: 64px; }
   .c-node .wrap { position: relative; border-radius: 50%; }
   .c-node span { font-size: 11px; color: #555; font-weight: 500; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -365,9 +373,12 @@
   .c-node .cd180 { margin-top: 3px; font-size: 12px; font-weight: 700; color: #0a8f4a; background: var(--green-soft); padding: 1px 8px; border-radius: 10px; font-variant-numeric: tabular-nums; }
   .c-node .cd180.warn { color: #d9790b; background: #fff4e5; }
   .c-node .cd180.danger { color: #d93a2f; background: #fff0ef; }
-  .c-node .hand { position: absolute; left: -8px; top: -8px; width: 22px; height: 22px; border-radius: 50%; background: #ffb020; border: 2px solid #fff; display: none; align-items: center; justify-content: center; font-size: 12px; font-style: normal; z-index: 2; }
+  /* raised-hand badge: avatar TOP-RIGHT pill = crisp hand icon + bold queue number */
+  .c-node .hand { position: absolute; right: -15px; top: -13px; display: none; align-items: center; gap: 3px; height: 23px; padding: 0 8px 0 6px; border-radius: 12px; background: linear-gradient(135deg,#ffb62e,#f58600); border: 2px solid #fff; box-shadow: 0 3px 9px rgba(230,140,0,.42); z-index: 5; animation: handpop .3s ease-out; }
   .c-node.up .hand { display: flex; }
-  .c-node .hand .rank { position:absolute; right:-7px; bottom:-7px; min-width:17px; height:17px; padding:0 3px; border-radius:9px; background:#0a8f4a; color:#fff; font-size:10px; font-weight:700; font-style:normal; display:flex; align-items:center; justify-content:center; border:1.5px solid #fff; }
+  .c-node .hand svg { width: 13px; height: 13px; display: block; flex: 0 0 auto; }
+  .c-node .hand .rank { color: #fff; font-size: 13px; font-weight: 800; font-style: normal; line-height: 1; min-width: 8px; text-align: center; font-variant-numeric: tabular-nums; }
+  @keyframes handpop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
   .c-seat { width: 48px; height: 48px; border-radius: 50%; border: 1.5px dashed #b9cbc0; color: #a9bdb0; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300; background: rgba(255,255,255,.6); }
   .c-cap { position: absolute; left: 20px; right: 20px; top: 584px; height: 162px; background: #fff; border-radius: 16px; padding: 13px 15px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 16px rgba(0,0,0,.05); font-weight: 400; }
   .c-cap b { font-size: 12px; display: flex; align-items: center; gap: 6px; font-weight: 600; }
@@ -384,6 +395,11 @@
   .c-ctrl .cb.disabled i { background: #f2f2f2; border-color: var(--line); box-shadow: none; }
   .c-ctrl .cb.disabled svg * { stroke: #9a9a9a; }
   .c-ctrl .cb.up i { background: #fff3df; border-color: #ffd591; }
+  /* 主持人随时插话：常驻可用的实心绿按钮 + “随时可用”提示 */
+  .c-ctrl .cb.intervene { position: relative; }
+  .c-ctrl .cb.intervene i { background: var(--green); border-color: var(--green); box-shadow: 0 3px 12px rgba(7,193,96,.32); }
+  .c-ctrl .cb.intervene svg * { stroke: #fff; }
+  .c-ctrl .cb.intervene em { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-size: 10px; font-weight: 700; color: #0a8f4a; background: var(--green-soft); padding: 2px 8px; border-radius: 9px; }
 
   /* ---------- Live room opening (host previews info & confirms start; host does NOT speak here) ---------- */
   .phone.opening { background: linear-gradient(180deg, #e7f7ee 0%, #f6fbf8 42%, #fff 100%); }
@@ -639,7 +655,7 @@
 
   <!-- ===== Live Room 主持人开场 · 参与者视角（上一位参与者发言中） ===== -->
   <div class="screen-wrap">
-    <div class="screen-label">Live Room 主持人开场 · 参与者视角（上一位参与者发言中，我可以举手）</div>
+    <div class="screen-label">Live Room 进行中 · 参与者视角（上一位参与者发言中，我可以举手）</div>
     <div class="phone circle" id="s-circle-p">
       <div class="time">9:41</div><div class="island"></div>
       <svg class="signal" width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#000"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#000"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#000"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#000"/></svg>
@@ -653,9 +669,65 @@
       <div class="c-stage" id="cp-stage"></div>
       <div class="c-cap" id="cp-cap"></div>
       <div class="c-ctrl">
-        <div class="cb endtalk disabled" id="cp-endtalk"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="#0a8f4a" stroke-width="2"/><path d="M5 11a7 7 0 0014 0M12 18v3" stroke="#0a8f4a" stroke-width="2" stroke-linecap="round"/></svg></i><span>结束发言</span></div>
+        <div class="cb endtalk disabled" id="cp-endtalk"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="#0a8f4a" stroke-width="2"/><path d="M5 11a7 7 0 0014 0M12 18v3" stroke="#0a8f4a" stroke-width="2" stroke-linecap="round"/></svg></i><span>开始发言</span></div>
         <div class="cb" id="cp-hand"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M8 12V6a1.5 1.5 0 013 0v5m0-6a1.5 1.5 0 013 0v6m0-4a1.5 1.5 0 013 0v7a6 6 0 01-6 6h-1a6 6 0 01-5-3l-2-3a1.5 1.5 0 012.5-1.6L8 15" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>举手</span></div>
         <div class="cb stop" id="cp-quit"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" stroke="#d93a2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>退出互助会</span></div>
+      </div>
+      <div class="home-ind"></div>
+    </div>
+  </div>
+
+  <div class="arrow">
+    <svg width="60" height="24" viewBox="0 0 60 24" fill="none"><path d="M2 12H56" stroke="#07C160" stroke-width="3" stroke-linecap="round"/><path d="M46 3l10 9-10 9" stroke="#07C160" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <!-- ===== Live Room 主持人随时发言（参与者发言中，主持人可随时插话介入、纠正不当言行） ===== -->
+  <div class="screen-wrap">
+    <div class="screen-label">Live Room 主持人随时发言（成员发言中主持人插话 · 我的视角：开始发言置灰、可举手）</div>
+    <div class="phone circle" id="s-circle-hi">
+      <div class="time">9:41</div><div class="island"></div>
+      <svg class="signal" width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#000"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#000"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#000"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#000"/></svg>
+      <svg class="battery" width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#000" opacity=".4"/><rect x="2" y="2" width="19" height="9" rx="2.5" fill="#000"/><rect x="24" y="4" width="2" height="5" rx="1" fill="#000" opacity=".4"/></svg>
+      <div class="capsule"><div class="more"><i style="width:4.5px;height:4.5px"></i><i style="width:7px;height:7px"></i><i style="width:4.5px;height:4.5px"></i></div><div class="div"></div><div class="close"><i></i></div></div>
+      <div class="r-head">
+        <div class="l-back" data-go="s-list"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="t" id="hi-title"></div>
+      </div>
+      <div class="r-live" id="hi-live"></div>
+      <div class="c-stage" id="hi-stage"></div>
+      <div class="c-cap" id="hi-cap"></div>
+      <div class="c-ctrl">
+        <div class="cb endtalk disabled" id="hi-talk"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="#0a8f4a" stroke-width="2"/><path d="M5 11a7 7 0 0014 0M12 18v3" stroke="#0a8f4a" stroke-width="2" stroke-linecap="round"/></svg></i><span>开始发言</span></div>
+        <div class="cb" id="hi-hand"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M8 12V6a1.5 1.5 0 013 0v5m0-6a1.5 1.5 0 013 0v6m0-4a1.5 1.5 0 013 0v7a6 6 0 01-6 6h-1a6 6 0 01-5-3l-2-3a1.5 1.5 0 012.5-1.6L8 15" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>举手</span></div>
+        <div class="cb stop" id="hi-quit"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" stroke="#d93a2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>退出互助会</span></div>
+      </div>
+      <div class="home-ind"></div>
+    </div>
+  </div>
+
+  <div class="arrow">
+    <svg width="60" height="24" viewBox="0 0 60 24" fill="none"><path d="M2 12H56" stroke="#07C160" stroke-width="3" stroke-linecap="round"/><path d="M46 3l10 9-10 9" stroke="#07C160" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <!-- ===== Live Room 自由发言（一轮结束，任何人可随时开口） ===== -->
+  <div class="screen-wrap">
+    <div class="screen-label">Live Room 自由发言（一轮发言结束，任何人可随时开口）</div>
+    <div class="phone circle" id="s-circle-free">
+      <div class="time">9:41</div><div class="island"></div>
+      <svg class="signal" width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#000"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#000"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#000"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#000"/></svg>
+      <svg class="battery" width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#000" opacity=".4"/><rect x="2" y="2" width="19" height="9" rx="2.5" fill="#000"/><rect x="24" y="4" width="2" height="5" rx="1" fill="#000" opacity=".4"/></svg>
+      <div class="capsule"><div class="more"><i style="width:4.5px;height:4.5px"></i><i style="width:7px;height:7px"></i><i style="width:4.5px;height:4.5px"></i></div><div class="div"></div><div class="close"><i></i></div></div>
+      <div class="r-head">
+        <div class="l-back" data-go="s-list"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="t" id="fr-title"></div>
+      </div>
+      <div class="r-live" id="fr-live"></div>
+      <div class="c-stage" id="fr-stage"></div>
+      <div class="c-cap" id="fr-cap"></div>
+      <div class="c-ctrl">
+        <div class="cb endtalk intervene" id="fr-talk"><em>随时可说</em><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="#0a8f4a" stroke-width="2"/><path d="M5 11a7 7 0 0014 0M12 18v3" stroke="#0a8f4a" stroke-width="2" stroke-linecap="round"/></svg></i><span>开始发言</span></div>
+        <div class="cb disabled" id="fr-hand"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M8 12V6a1.5 1.5 0 013 0v5m0-6a1.5 1.5 0 013 0v6m0-4a1.5 1.5 0 013 0v7a6 6 0 01-6 6h-1a6 6 0 01-5-3l-2-3a1.5 1.5 0 012.5-1.6L8 15" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>举手</span></div>
+        <div class="cb stop" id="fr-stop"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="2" fill="#d93a2f"/></svg></i><span>结束互助会</span></div>
       </div>
       <div class="home-ind"></div>
     </div>
@@ -1123,8 +1195,10 @@
   const CAPS_H = ['今天先聊聊：最近一次烟瘾是什么时候？', '谢谢分享。这个时刻很多人都有，我们一起想想怎么换个做法。', '下一位想说的，可以点“举手”。'];
   const CAPS_A = ['大家好，我是小暖。先深呼吸一下，谁想先说说此刻的感受？', '烟瘾通常只持续 3 到 5 分钟，我们一起数着时间等它过去。', '你们做得很好，想说话的可以点“举手”。'];
   const CAPS_P = ['我最近一次是昨天晚饭后，特别想点一支，后来下楼走了十分钟就好了。', '我试过嚼口香糖，能顶一阵，但最关键还是别一个人待着。', '谢谢大家听我说，我现在好多了。'];
+  // crisp raised-hand icon used in the avatar top-right queue badge
+  const HAND_ICON = '<svg viewBox="0 0 24 24" fill="none"><path d="M8 12V6a1.6 1.6 0 013.2 0v5m0-6a1.6 1.6 0 013.2 0v6m0-4.5a1.6 1.6 0 013.2 0V16a5.5 5.5 0 01-5.5 5.5h-.8a5.5 5.5 0 01-4.6-2.5l-2-3a1.6 1.6 0 012.6-1.9L8 16.5" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   let curCircle = 3;
-  const circleT = { host:{sec:null,cap:null,cd:null}, participant:{sec:null,cap:null,cd:null} };
+  const circleT = { host:{sec:null,cap:null,cd:null}, participant:{sec:null,cap:null,cd:null}, hi:{sec:null,cap:null,cd:null}, free:{sec:null,cap:null,cd:null} };
   // 举手顺位队列：按举手时间先后排序（开场规则「按先后顺序来」）。
   // 演示初始态：我先举手排第 1，小雨第二个举手排第 2。撤消举手后，后面的人依次前移。
   const handQ = { participant: ['self', '小雨'], host: [] };
@@ -1174,7 +1248,7 @@
         const av = p.self ? idAv(me(), size) : dAv(p.seed, size);
         const key = keyOf(k);
         const rank = isP ? handQ.participant.indexOf(key) + 1 : 0; // 0 = 未举手
-        inner = `<div class="wrap"><i class="hand">✋${rank ? `<b class="rank">${rank}</b>` : ''}</i>${av}</div><span>${nm}</span>${speaking ? `<div class="cd180" id="${P}-cd">180秒</div>` : ''}`;
+        inner = `<div class="wrap"><i class="hand">${HAND_ICON}${rank ? `<b class="rank">${rank}</b>` : ''}</i>${av}</div><span>${nm}</span>${speaking ? `<div class="cd180" id="${P}-cd">180秒</div>` : ''}`;
         if (p.self) cls += ' self';
         if (rank) cls += ' up';
         if (speaking) cls += ' talk';
@@ -1184,8 +1258,12 @@
       const dkey = (k > 0 && k <= participants.length) ? ` data-key="${keyOf(k)}"` : '';
       nodes.push(`<div class="${cls}"${dkey} style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${inner}</div>`);
     }
+    // 圆心显示当前阶段：主持人发言页=阶段1 主持人开场；参与者/随时发言页=阶段2 顺时针轮流发言
+    const centerHtml = isP
+      ? `<div class="stage-chip">阶段 2/3</div><p class="stage-name">顺时针轮流发言</p><small class="stage-hint">第 1 轮 · 挨个儿分享</small>`
+      : `<div class="stage-chip">阶段 1/3</div><p class="stage-name">主持人开场</p><small class="stage-hint">讲规则 · 其他人先听</small>`;
     $('stage').innerHTML = `<div class="c-ring"></div>
-      <div class="c-center"><p>${g.t}</p></div>${nodes.join('')}`;
+      <div class="c-center">${centerHtml}</div>${nodes.join('')}`;
     // live captions
     const caps = isP ? CAPS_P : (g.ai ? CAPS_A : CAPS_H); let ci = 0;
     const cap = $('cap');
@@ -1214,7 +1292,8 @@
     const talkNode = () => document.querySelector('#' + P + '-stage .c-node.talk');
     handBtn.classList.toggle('disabled', !isP);
     endBtn.classList.toggle('disabled', isP);
-    endBtn.querySelector('span').textContent = '结束发言';
+    // 参与者视角：第一个按钮是「开始发言」，上一位参与者正在发言时不可点；主持人视角：结束发言
+    endBtn.querySelector('span').textContent = isP ? '开始发言' : '结束发言';
 
     // 把顺位队列同步到圆桌徽章与按钮文案
     const paintHand = () => {
@@ -1260,6 +1339,164 @@
       show('已结束发言，成员现在可以举手');
     };
     stopBtn.onclick = () => { clearInterval(T.sec); clearInterval(T.cap); clearInterval(T.cd); show(isP ? '已退出互助会' : '互助会已结束'); };
+  }
+
+  // ----- Live room: host may cut in at any time (participant speaking, host intervene controls) -----
+  const CAPS_HI = ['我这里有个小提醒：慢一点说没关系，我们都在听。', '如果表达里有让人不舒服的地方，我们及时停下来调整一下。', '先回到规则：不评判、不说教，只分享自己的感受。'];
+  let curHostI = 3;
+  function renderHostIntervene(g, i) {
+    curHostI = i;
+    const P = 'hi';
+    const $ = n => document.getElementById(P + '-' + n);
+    const T = circleT.hi;
+    clearInterval(T.cap); clearInterval(T.cd); clearInterval(T.sec);
+
+    $('title').innerHTML = `<b>${g.t}</b><small>${Math.min(g.n + 1, g.max)}/${g.max} 人在线 · ${g.host} 主持</small>`;
+    // session timer (counts up)
+    const mins = parseInt((g.tag.match(/\d+/) || [0])[0], 10) || 0, total = parseInt(g.dur, 10) || 45;
+    let sec = mins * 60 + 34;
+    const live = $('live');
+    const f = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    const draw = () => { live.innerHTML = `<div class="row"><span class="dot"></span>进行中<span class="time2">${f(sec)} / ${total}:00</span></div><div class="r-prog"><i style="width:${Math.min(100, sec / (total * 60) * 100).toFixed(1)}%"></i></div>`; };
+    draw(); T.sec = setInterval(() => { sec++; draw(); }, 1000);
+
+    // seats: host cuts in while the member before "me" is still speaking — BOTH show the speaking animation.
+    // "我" is another participant observing: not speaking, can raise hand.
+    const others = Array.from({ length: Math.min(g.n, g.max - 1) }, (_, k) => ({ name: NAMES[(i + k + 1) % NAMES.length], seed: i * 3 + k + 1 }));
+    const participants = [...others, { name: me().name, seed: -1, self: true }];
+    const mySeat = participants.length;
+    const prevSeat = Math.max(1, mySeat - 1);
+    const prevP = participants[prevSeat - 1];
+    const N = g.max + 1, R = 140, CX = 201, CY = 200;
+    const size = N <= 7 ? 48 : 44;
+    let hiRaised = false; // “我”尚未举手
+    const nodes = [];
+    for (let k = 0; k < N; k++) {
+      const a = -Math.PI / 2 + k * 2 * Math.PI / N;
+      const x = CX + R * Math.cos(a), y = CY + R * Math.sin(a);
+      let inner, cls = 'c-node';
+      const speaking = k === prevSeat;
+      if (k === 0) {
+        inner = `<div class="wrap">${g.ai ? dAi(64) : hostAv(g, i, 64)}<b class="role ${g.ai ? 'a' : 'h'}">${g.ai ? 'AI' : '主持'}</b></div><span>${g.host}</span>`;
+        cls += ' host talk'; // 主持人插话中：与发言成员同时显示发言动效
+      } else if (k <= participants.length) {
+        const p = participants[k - 1];
+        const nm = p.self ? '我' : p.name;
+        const av = p.self ? idAv(me(), size) : dAv(p.seed, size);
+        const hand = p.self ? `<i class="hand">${HAND_ICON}</i>` : '';
+        inner = `<div class="wrap">${hand}${av}</div><span>${nm}</span>${speaking ? `<div class="cd180" id="${P}-cd">180秒</div>` : ''}`;
+        if (p.self) cls += ' self';
+        if (speaking) cls += ' talk';
+      } else {
+        inner = `<div class="c-seat">+</div><span>空位</span>`;
+      }
+      nodes.push(`<div class="${cls}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${inner}</div>`);
+    }
+    // 圆心显示当前阶段：参与者发言中，仍处于阶段2 顺时针轮流发言
+    $('stage').innerHTML = `<div class="c-ring"></div>
+      <div class="c-center"><div class="stage-chip">阶段 2/3</div><p class="stage-name">顺时针轮流发言</p><small class="stage-hint">第 1 轮 · 挨个儿分享</small></div>${nodes.join('')}`;
+    // caption: my view as a participating listener — both host and member speak, I can only listen / raise hand
+    const cap = $('cap');
+    let ci = 0;
+    const showCap = () => {
+      cap.innerHTML = `<b><span class="tag human" style="padding:0 6px">主持</span>${g.host} 插话中 · ${prevP.name} 正在发言 · 你和其他成员只听</b><p>${CAPS_HI[ci++ % CAPS_HI.length]}</p>`;
+    };
+    showCap(); T.cap = setInterval(showCap, 4500);
+    // 180s countdown under the speaking member
+    let left = 180;
+    const cdEl = $('cd');
+    const drawCd = () => {
+      if (!cdEl) return;
+      cdEl.textContent = `${left}秒`;
+      cdEl.classList.toggle('danger', left <= 30);
+      cdEl.classList.toggle('warn', left > 30 && left <= 60);
+    };
+    drawCd(); T.cd = setInterval(() => { left = left > 0 ? left - 1 : 180; drawCd(); }, 1000);
+
+    // controls — my view as a participant: 开始发言 disabled (no hand raised yet) / 举手 clickable / 退出互助会
+    const talkBtn = $('talk'), handBtn = $('hand'), stopBtn = $('quit');
+    talkBtn.classList.add('disabled');
+    const paintHand = () => {
+      const selfNode = $('stage').querySelector('.c-node.self');
+      if (selfNode) selfNode.classList.toggle('up', hiRaised);
+      handBtn.classList.toggle('up', hiRaised);
+      handBtn.querySelector('span').textContent = hiRaised ? '撤消举手' : '举手';
+    };
+    paintHand();
+    handBtn.onclick = () => {
+      hiRaised = !hiRaised;
+      paintHand();
+      show(hiRaised ? '已举手，主持人插话结束后按顺序发言' : '已撤消举手');
+    };
+    stopBtn.onclick = () => { clearInterval(T.sec); clearInterval(T.cap); clearInterval(T.cd); show('已退出互助会'); };
+  }
+
+  // ----- Live room: free speaking after one clockwise round (anyone may speak anytime) -----
+  const CAPS_FREE = ['刚才那轮大家都说过了，现在想到什么就说什么，不用举手。', '想补充的随时开口，也可以就别人的分享聊两句。', '主持人兜底节奏，剩下的时间交给你们自己聊。'];
+  let curFreeI = 3;
+  function renderFreeTalk(g, i) {
+    curFreeI = i;
+    const P = 'fr';
+    const $ = n => document.getElementById(P + '-' + n);
+    const T = circleT.free;
+    clearInterval(T.cap); clearInterval(T.cd); clearInterval(T.sec);
+
+    $('title').innerHTML = `<b>${g.t}</b><small>${Math.min(g.n + 1, g.max)}/${g.max} 人在线 · ${g.host} 主持</small>`;
+    const mins = parseInt((g.tag.match(/\d+/) || [0])[0], 10) || 0, total = parseInt(g.dur, 10) || 45;
+    let sec = mins * 60 + 34;
+    const live = $('live');
+    const f = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    const draw = () => { live.innerHTML = `<div class="row"><span class="dot"></span>进行中<span class="time2">${f(sec)} / ${total}:00</span></div><div class="r-prog"><i style="width:${Math.min(100, sec / (total * 60) * 100).toFixed(1)}%"></i></div>`; };
+    draw(); T.sec = setInterval(() => { sec++; draw(); }, 1000);
+
+    // seats: host at top, participants around; nobody is in turn — free speaking has no queue/180s
+    const others = Array.from({ length: Math.min(g.n, g.max - 1) }, (_, k) => ({ name: NAMES[(i + k + 1) % NAMES.length], seed: i * 3 + k + 1 }));
+    const participants = [...others, { name: me().name, seed: -1, self: true }];
+    const N = g.max + 1, R = 140, CX = 201, CY = 200;
+    const size = N <= 7 ? 48 : 44;
+    const nodes = [];
+    for (let k = 0; k < N; k++) {
+      const a = -Math.PI / 2 + k * 2 * Math.PI / N;
+      const x = CX + R * Math.cos(a), y = CY + R * Math.sin(a);
+      let inner, cls = 'c-node';
+      if (k === 0) {
+        inner = `<div class="wrap">${g.ai ? dAi(64) : hostAv(g, i, 64)}<b class="role ${g.ai ? 'a' : 'h'}">${g.ai ? 'AI' : '主持'}</b></div><span>${g.host}</span>`;
+        cls += ' host';
+      } else if (k <= participants.length) {
+        const p = participants[k - 1];
+        const nm = p.self ? '我' : p.name;
+        const av = p.self ? idAv(me(), size) : dAv(p.seed, size);
+        inner = `<div class="wrap">${av}</div><span>${nm}</span>`;
+        if (p.self) cls += ' self';
+      } else {
+        inner = `<div class="c-seat">+</div><span>空位</span>`;
+      }
+      nodes.push(`<div class="${cls}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${inner}</div>`);
+    }
+    $('stage').innerHTML = `<div class="c-ring"></div>
+      <div class="c-center"><div class="stage-chip">阶段 3/3</div><p class="stage-name">自由发言</p><small class="stage-hint">任何人可随时开口</small></div>${nodes.join('')}`;
+
+    const cap = $('cap');
+    let ci = 0, talking = false;
+    const showCap = () => {
+      if (talking) {
+        cap.innerHTML = `<b>我 正在发言 · 自由发言阶段</b><p>不用举手、没有顺位限制，想到什么就直接说；主持人只在需要时出面引导。</p>`;
+      } else {
+        cap.innerHTML = `<b>自由发言 · 一轮顺时针发言已结束</b><p>${CAPS_FREE[ci++ % CAPS_FREE.length]}</p>`;
+      }
+    };
+    showCap(); T.cap = setInterval(showCap, 4500);
+
+    const talkBtn = $('talk'), stopBtn = $('stop');
+    talkBtn.onclick = () => {
+      const selfNode = $('stage').querySelector('.c-node.self');
+      talking = !talking;
+      if (selfNode) selfNode.classList.toggle('talk', talking);
+      talkBtn.querySelector('span').textContent = talking ? '结束发言' : '开始发言';
+      showCap();
+      show(talking ? '已开麦，自由发言中' : '已结束发言');
+    };
+    stopBtn.onclick = () => { clearInterval(T.sec); clearInterval(T.cap); show('互助会已结束'); };
   }
   document.querySelectorAll('[data-cv]').forEach(a => a.addEventListener('click', () => {
     const idx = a.dataset.cv === 'ai' ? 6 : 3; renderCircle(GROUPS[idx], idx, 'host');
@@ -1599,6 +1836,8 @@
     renderOpening(GROUPS[curOpeningI], curOpeningI);// 开场页主持人 + 到场成员
     renderCircle(GROUPS[curCircle], curCircle);              // 主持人视角
     renderCircle(GROUPS[curCircle], curCircle, 'participant');// 参与者视角
+    renderHostIntervene(GROUPS[curHostI], curHostI);          // 主持人随时发言（成员发言中）
+    renderFreeTalk(GROUPS[curFreeI], curFreeI);               // 自由发言（阶段 3）
     formDraw();                                     // 发起页主持人 + 确认弹窗
   }
   drawIdent();
