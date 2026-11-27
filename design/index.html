@@ -21,7 +21,8 @@
     color: var(--ink);
     font-family: -apple-system, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
     min-height: 100vh;
-    padding: 78px 48px 48px;
+    /* 画布四周留 20% 视口余量，确保设计边缘可见、可拖动到 */
+    padding: max(78px, 20vh) max(48px, 20vw) max(48px, 20vh);
   }
   h1 { font-size: 22px; font-weight: 600; }
   .sub { color: var(--muted); font-size: 13px; margin: 6px 0 36px; }
@@ -311,7 +312,7 @@
   .r-input .send { height: 40px; padding: 0 14px; border-radius: 8px; border: 0; background: var(--green); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
 
   /* ---------- Branch row + Upcoming (未开始) ---------- */
-  .flow-col { width: max-content; position: relative; }
+  .flow-col { width: max-content; position: relative; padding-top: 1300px; }
 
   .flow.row2 { margin-top: 80px; margin-left: 1928px; align-items: flex-start; }
   .branch { position: relative; width: 402px; height: 1px; flex: none; }
@@ -326,6 +327,23 @@
   #topLink .link { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   #topLink .tipbg { fill: #dcf5e8; }
   #topLink .tip { font: 600 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0a8f4a; }
+  /* 选择输入方式分支页：放在自由发言页右上方，用折线连下来 */
+  #inputLink { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; overflow: visible; }
+  #inputLink .halo { fill: none; stroke: #eceff1; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+  #inputLink .link { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  #inputLink .tipbg { fill: #dcf5e8; }
+  #inputLink .tip { font: 600 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0a8f4a; }
+  .flow.input-branch { position: absolute; top: 40px; left: 4591px; margin: 0; z-index: 2; }
+  /* 选定输入方式后的两个分支页：与「选择输入方式」页水平对齐，横向排成一行（选择方式 → 语音 → 文字） */
+  .flow.voice-branch { position: absolute; top: 40px; left: 5150px; margin: 0; z-index: 2; }
+  .flow.text-branch { position: absolute; top: 40px; left: 5708px; margin: 0; z-index: 2; }
+  /* 画布加宽以容纳右侧两个新分支页 */
+  .flow-col { min-width: 6250px; }
+  #choiceLink { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; overflow: visible; }
+  #choiceLink .halo { fill: none; stroke: #eceff1; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+  #choiceLink .link { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  #choiceLink .tipbg { fill: #dcf5e8; }
+  #choiceLink .tip { font: 600 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #0a8f4a; }
   /* host-path caption above the main-row arrow */
   .arrow.host-arrow { width: 200px; position: relative; }
   .arrow.host-arrow em { position: absolute; left: 50%; top: -20px; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-size: 11px; font-weight: 600; color: #0a8f4a; background: var(--green-soft); padding: 3px 8px; border-radius: 10px; }
@@ -357,7 +375,7 @@
     to   { transform: rotate(360deg); }
   }
   /* 自由发言阶段无固定顺位，绿圈保持静态、不旋转 */
-  #fr-stage .c-ring, #fs-stage .c-ring { animation: none; }
+  #fr-stage .c-ring, #fs-stage .c-ring, #im-stage .c-ring { animation: none; }
   .c-center { position: absolute; left: 201px; top: 200px; width: 176px; transform: translate(-50%, -50%); text-align: center; }
   .c-center p { font-size: 14px; line-height: 1.5; font-weight: 700; color: var(--ink); }
   /* 圆心展示互助会当前阶段（主题已在顶部标题栏展示，不再重复） */
@@ -372,7 +390,8 @@
   .c-node.host .wrap { box-shadow: 0 0 0 3px #fff, 0 6px 16px rgba(0,0,0,.18); }
   .c-node .role { position: absolute; right: -8px; bottom: -4px; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 8px; color: #fff; border: 1.5px solid #fff; }
   .c-node .role.h { background: var(--green); } .c-node .role.a { background: #6a4fd8; }
-  .c-node .cd180 { margin-top: 3px; font-size: 12px; font-weight: 700; color: #0a8f4a; background: var(--green-soft); padding: 1px 8px; border-radius: 10px; font-variant-numeric: tabular-nums; }
+  /* 倒计时绝对定位在头像下方，不占节点高度，避免发言时头像被往上顶（座位位置保持固定） */
+  .c-node .cd180 { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 3px; font-size: 12px; font-weight: 700; color: #0a8f4a; background: var(--green-soft); padding: 1px 8px; border-radius: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .c-node .cd180.warn { color: #d9790b; background: #fff4e5; }
   .c-node .cd180.danger { color: #d93a2f; background: #fff0ef; }
   /* raised-hand badge: avatar TOP-RIGHT pill = crisp hand icon + bold queue number */
@@ -402,6 +421,49 @@
   .c-ctrl .cb.intervene i { background: var(--green); border-color: var(--green); box-shadow: 0 3px 12px rgba(7,193,96,.32); }
   .c-ctrl .cb.intervene svg * { stroke: #fff; }
   .c-ctrl .cb.intervene em { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-size: 10px; font-weight: 700; color: #0a8f4a; background: var(--green-soft); padding: 2px 8px; border-radius: 9px; }
+
+  /* ---------- 选择输入方式页 ---------- */
+  /* 点头像右上角「正在输入」角标：打字时也显示发言动效，并让别人知道在打字 */
+  .c-node .typing { position: absolute; right: -16px; top: -13px; display: none; align-items: center; gap: 3px; height: 22px; padding: 0 7px; border-radius: 11px; background: linear-gradient(135deg,#07c160,#05a350); border: 2px solid #fff; box-shadow: 0 3px 9px rgba(7,193,96,.42); z-index: 5; font-style: normal; }
+  .c-node.typing .typing { display: flex; animation: handpop .3s ease-out; }
+  .c-node .typing svg { width: 12px; height: 12px; display: block; }
+  .c-node .typing b { color: #fff; font-size: 11px; font-weight: 800; line-height: 1; white-space: nowrap; }
+  /* 点「开始发言」后，在按钮正上方弹出两个紧凑选项按钮 */
+  .im-choices { position: absolute; left: 16px; top: 700px; width: 200px; display: none; gap: 8px; z-index: 6; }
+  .im-choices.show { display: flex; transform-origin: 65px 100%; animation: imPop .28s cubic-bezier(.2,.9,.3,1.3) both; }
+  @keyframes imPop {
+    from { opacity: 0; transform: translateY(14px) scale(.82); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .im-choice { flex: 1; height: 52px; display: flex; align-items: center; justify-content: center; gap: 5px; background: #fff; border: 2px solid var(--green); border-radius: 26px; box-shadow: 0 6px 16px rgba(0,0,0,.14); cursor: pointer; }
+  .im-choice i { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--green-soft); }
+  .im-choice i svg { width: 14px; height: 14px; }
+  .im-choice b { font-size: 12px; color: var(--ink); white-space: nowrap; }
+  .im-choice small { display: none; }
+  /* 弹层下方小三角，指向「开始发言」按钮 */
+  .im-choices::after { content: ""; position: absolute; left: 65px; bottom: -9px; transform: translateX(-50%); border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 9px solid #fff; }
+  /* 文字输入态：字幕区变为输入框 */
+  .c-cap.im-text { padding: 11px 13px; }
+  .c-cap.im-text .im-tinput { width: 100%; height: 60px; border: 1.5px solid var(--green); border-radius: 10px; background: #f8fdfa; padding: 9px 11px; font-size: 14px; font-family: inherit; font-weight: 500; color: var(--ink); resize: none; outline: none; }
+  .c-cap.im-text .im-count { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; font-size: 11px; color: var(--muted); }
+  .c-cap.im-text .im-send { background: var(--green); color: #fff; border: 0; border-radius: 14px; padding: 5px 14px; font-size: 12px; font-weight: 700; font-family: inherit; cursor: pointer; }
+
+  /* ---------- 选定方式后的发言角标（语音 / 文字） ---------- */
+  .c-node .imode { position: absolute; right: -16px; top: -13px; display: none; align-items: center; gap: 3px; height: 23px; padding: 0 8px 0 6px; border-radius: 12px; background: linear-gradient(135deg,#07c160,#05a350); border: 2px solid #fff; box-shadow: 0 3px 9px rgba(7,193,96,.42); z-index: 5; font-style: normal; }
+  .c-node.speaking .imode { display: flex; animation: handpop .3s ease-out; }
+  .c-node .imode svg { width: 13px; height: 13px; display: block; flex: 0 0 auto; }
+  .c-node .imode b { color: #fff; font-size: 11px; font-weight: 800; line-height: 1; white-space: nowrap; }
+  /* 文字发言页：字幕区点击呼出键盘的文字输入区（注释用 HTML comment，非 UI） */
+  .c-cap.im-textclick { cursor: text; }
+  .c-cap.im-textclick .tc-field { min-height: 96px; border: 1.5px dashed #a9e5c6; border-radius: 10px; background: #f8fdfa; padding: 9px 11px; font-size: 14px; line-height: 1.6; color: #333; display: flex; align-items: flex-start; }
+  .c-cap.im-textclick .tc-field .ph { color: var(--muted); }
+  /* 模拟键盘（设计示意） */
+  .mock-kbd { position: absolute; left: 0; right: 0; bottom: 0; height: 232px; background: #d3d6dc; z-index: 9; padding: 8px 5px 14px; transform: translateY(100%); transition: transform .25s ease-out; }
+  .mock-kbd.show { transform: translateY(0); }
+  .mock-kbd .krow { display: flex; justify-content: center; gap: 5px; margin-bottom: 7px; }
+  .mock-kbd .key { min-width: 27px; height: 34px; flex: 1; max-width: 34px; background: #fff; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; color: var(--ink); box-shadow: 0 1px 0 rgba(0,0,0,.16); }
+  .mock-kbd .key.wide { max-width: none; flex: 1.8; font-size: 12px; background: #aeb4bd; color: #fff; }
+  .mock-kbd .key.space { max-width: none; flex: 5; font-size: 12px; }
 
   /* ---------- Live room opening (host previews info & confirms start; host does NOT speak here) ---------- */
   .phone.opening { background: linear-gradient(180deg, #e7f7ee 0%, #f6fbf8 42%, #fff 100%); }
@@ -758,6 +820,100 @@
         <div class="cb endtalk" id="fs-talk"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="#0a8f4a" stroke-width="2"/><path d="M5 11a7 7 0 0014 0M12 18v3" stroke="#0a8f4a" stroke-width="2" stroke-linecap="round"/></svg></i><span>结束发言</span></div>
         <div class="cb disabled" id="fs-hand"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M8 12V6a1.5 1.5 0 013 0v5m0-6a1.5 1.5 0 013 0v6m0-4a1.5 1.5 0 013 0v7a6 6 0 01-6 6h-1a6 6 0 01-5-3l-2-3a1.5 1.5 0 012.5-1.6L8 15" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>举手</span></div>
         <div class="cb stop" id="fs-quit"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" stroke="#d93a2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>退出互助会</span></div>
+      </div>
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<svg id="inputLink" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+
+<!-- ===== 选择输入方式（自由发言页分支，放其右上方） ===== -->
+<div class="flow input-branch">
+  <div class="screen-wrap">
+    <div class="screen-label">选择输入方式（点「开始发言」后先选语音或文字，发言中途不再切换）</div>
+    <div class="phone circle" id="s-inputmode">
+      <div class="time">9:41</div><div class="island"></div>
+      <svg class="signal" width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#000"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#000"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#000"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#000"/></svg>
+      <svg class="battery" width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#000" opacity=".4"/><rect x="2" y="2" width="19" height="9" rx="2.5" fill="#000"/><rect x="24" y="4" width="2" height="5" rx="1" fill="#000" opacity=".4"/></svg>
+      <div class="capsule"><div class="more"><i style="width:4.5px;height:4.5px"></i><i style="width:7px;height:7px"></i><i style="width:4.5px;height:4.5px"></i></div><div class="div"></div><div class="close"><i></i></div></div>
+      <div class="r-head">
+        <div class="l-back" data-go="s-list"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="t" id="im-title"></div>
+      </div>
+      <div class="r-live" id="im-live"></div>
+      <div class="c-stage" id="im-stage"></div>
+      <div class="c-cap" id="im-cap"></div>
+      <div class="c-ctrl">
+        <div class="cb endtalk" id="im-talk"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="#0a8f4a" stroke-width="2"/><path d="M5 11a7 7 0 0014 0M12 18v3" stroke="#0a8f4a" stroke-width="2" stroke-linecap="round"/></svg></i><span>开始发言</span></div>
+        <div class="cb disabled" id="im-hand"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M8 12V6a1.5 1.5 0 013 0v5m0-6a1.5 1.5 0 013 0v6m0-4a1.5 1.5 0 013 0v7a6 6 0 01-6 6h-1a6 6 0 01-5-3l-2-3a1.5 1.5 0 012.5-1.6L8 15" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>举手</span></div>
+        <div class="cb stop" id="im-quit"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" stroke="#d93a2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>退出互助会</span></div>
+      </div>
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<svg id="choiceLink" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+
+<!-- ===== 选择「语音」后：我发言中 + 右上角语音角标（别人可见） ===== -->
+<div class="flow voice-branch">
+  <div class="screen-wrap">
+    <div class="screen-label">Live Room 自由发言（选语音后 · 我发言中，右上角语音角标提示别人）</div>
+    <div class="phone circle" id="s-voice">
+      <div class="time">9:41</div><div class="island"></div>
+      <svg class="signal" width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#000"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#000"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#000"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#000"/></svg>
+      <svg class="battery" width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#000" opacity=".4"/><rect x="2" y="2" width="19" height="9" rx="2.5" fill="#000"/><rect x="24" y="4" width="2" height="5" rx="1" fill="#000" opacity=".4"/></svg>
+      <div class="capsule"><div class="more"><i style="width:4.5px;height:4.5px"></i><i style="width:7px;height:7px"></i><i style="width:4.5px;height:4.5px"></i></div><div class="div"></div><div class="close"><i></i></div></div>
+      <div class="r-head">
+        <div class="l-back" data-go="s-list"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="t" id="vc-title"></div>
+      </div>
+      <div class="r-live" id="vc-live"></div>
+      <div class="c-stage" id="vc-stage"></div>
+      <div class="c-cap" id="vc-cap"></div>
+      <div class="c-ctrl">
+        <div class="cb endtalk" id="vc-talk"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="#0a8f4a" stroke-width="2"/><path d="M5 11a7 7 0 0014 0M12 18v3" stroke="#0a8f4a" stroke-width="2" stroke-linecap="round"/></svg></i><span>结束语音发言</span></div>
+        <div class="cb disabled" id="vc-hand"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M8 12V6a1.5 1.5 0 013 0v5m0-6a1.5 1.5 0 013 0v6m0-4a1.5 1.5 0 013 0v7a6 6 0 01-6 6h-1a6 6 0 01-5-3l-2-3a1.5 1.5 0 012.5-1.6L8 15" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>举手</span></div>
+        <div class="cb stop" id="vc-quit"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" stroke="#d93a2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>退出互助会</span></div>
+      </div>
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 选择「文字」后：我发言中 + 文字角标 + 点击转写区呼出键盘 ===== -->
+<!--
+  给开发的注释（非产品设计内容，不展示在界面上）：
+  文字发言时，输入的文字是实时同步的——我边打字，其他参与者就能边看到内容，
+  并不是「输入一段 → 点提交 → 别人才能看到一段」的分段提交模型。
+  字幕区即输入框，点击即呼出系统键盘；发送/结束发言后才收起。
+-->
+<div class="flow text-branch">
+  <div class="screen-wrap">
+    <div class="screen-label">Live Room 自由发言（选文字后 · 我发言中，右上角文字角标，点击转写区呼出键盘）</div>
+    <div class="phone circle" id="s-text">
+      <div class="time">9:41</div><div class="island"></div>
+      <svg class="signal" width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#000"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#000"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#000"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#000"/></svg>
+      <svg class="battery" width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#000" opacity=".4"/><rect x="2" y="2" width="19" height="9" rx="2.5" fill="#000"/><rect x="24" y="4" width="2" height="5" rx="1" fill="#000" opacity=".4"/></svg>
+      <div class="capsule"><div class="more"><i style="width:4.5px;height:4.5px"></i><i style="width:7px;height:7px"></i><i style="width:4.5px;height:4.5px"></i></div><div class="div"></div><div class="close"><i></i></div></div>
+      <div class="r-head">
+        <div class="l-back" data-go="s-list"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="t" id="tx-title"></div>
+      </div>
+      <div class="r-live" id="tx-live"></div>
+      <div class="c-stage" id="tx-stage"></div>
+      <div class="c-cap im-textclick" id="tx-cap"></div>
+      <div class="mock-kbd" id="tx-kbd">
+        <div class="krow"><div class="key">Q</div><div class="key">W</div><div class="key">E</div><div class="key">R</div><div class="key">T</div><div class="key">Y</div><div class="key">U</div><div class="key">I</div><div class="key">O</div><div class="key">P</div></div>
+        <div class="krow"><div class="key">A</div><div class="key">S</div><div class="key">D</div><div class="key">F</div><div class="key">G</div><div class="key">H</div><div class="key">J</div><div class="key">K</div><div class="key">L</div></div>
+        <div class="krow"><div class="key wide">⇧</div><div class="key">Z</div><div class="key">X</div><div class="key">C</div><div class="key">V</div><div class="key">B</div><div class="key">N</div><div class="key">M</div><div class="key wide">⌫</div></div>
+        <div class="krow"><div class="key wide">123</div><div class="key space">空格</div><div class="key wide" id="tx-kbd-done">完成</div></div>
+      </div>
+      <div class="c-ctrl">
+        <div class="cb endtalk" id="tx-talk"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="#0a8f4a" stroke-width="2"/><path d="M5 11a7 7 0 0014 0M12 18v3" stroke="#0a8f4a" stroke-width="2" stroke-linecap="round"/></svg></i><span>结束文字发言</span></div>
+        <div class="cb disabled" id="tx-hand"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M8 12V6a1.5 1.5 0 013 0v5m0-6a1.5 1.5 0 013 0v6m0-4a1.5 1.5 0 013 0v7a6 6 0 01-6 6h-1a6 6 0 01-5-3l-2-3a1.5 1.5 0 012.5-1.6L8 15" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>举手</span></div>
+        <div class="cb stop" id="tx-quit"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" stroke="#d93a2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>退出互助会</span></div>
       </div>
       <div class="home-ind"></div>
     </div>
@@ -1228,7 +1384,7 @@
   // crisp raised-hand icon used in the avatar top-right queue badge
   const HAND_ICON = '<svg viewBox="0 0 24 24" fill="none"><path d="M8 12V6a1.6 1.6 0 013.2 0v5m0-6a1.6 1.6 0 013.2 0v6m0-4.5a1.6 1.6 0 013.2 0V16a5.5 5.5 0 01-5.5 5.5h-.8a5.5 5.5 0 01-4.6-2.5l-2-3a1.6 1.6 0 012.6-1.9L8 16.5" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   let curCircle = 3;
-  const circleT = { host:{sec:null,cap:null,cd:null}, participant:{sec:null,cap:null,cd:null}, hi:{sec:null,cap:null,cd:null}, free:{sec:null,cap:null,cd:null}, fspeak:{sec:null,cap:null,cd:null} };
+  const circleT = { host:{sec:null,cap:null,cd:null}, participant:{sec:null,cap:null,cd:null}, hi:{sec:null,cap:null,cd:null}, free:{sec:null,cap:null,cd:null}, fspeak:{sec:null,cap:null,cd:null}, im:{sec:null,cap:null,cd:null}, vc:{sec:null,cap:null,cd:null}, tx:{sec:null,cap:null,cd:null} };
   // 举手顺位队列：按举手时间先后排序（开场规则「按先后顺序来」）。
   // 演示初始态：我先举手排第 1，小雨第二个举手排第 2。撤消举手后，后面的人依次前移。
   const handQ = { participant: ['self', '小雨'], host: [] };
@@ -1616,6 +1772,229 @@
     quitBtn.onclick = () => { clearInterval(T.sec); clearInterval(T.cap); clearInterval(T.cd); show('已退出互助会'); };
   }
 
+  // ----- Live room: choose input method BEFORE speaking (voice or text; no mid-speech switch) -----
+  const MIC_ICON = '<svg viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="#0a8f4a" stroke-width="2"/><path d="M5 11a7 7 0 0014 0M12 18v3" stroke="#0a8f4a" stroke-width="2" stroke-linecap="round"/></svg>';
+  const KB_ICON = '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" stroke="#0a8f4a" stroke-width="2"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7 14h10" stroke="#0a8f4a" stroke-width="2" stroke-linecap="round"/></svg>';
+  const TYPING_ICON = '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" stroke="#fff" stroke-width="2"/><path d="M7 14h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
+  const CAPS_VOICE = ['（语音转写）我当时其实也想说，但一直没鼓起勇气……', '（语音转写）听到大家的分享，我觉得自己不是一个人。', '（语音转写）谢谢你们，我打算这周试着跟家人聊一次。'];
+  let curImI = 3;
+  function renderInputMode(g, i) {
+    curImI = i;
+    const P = 'im';
+    const $ = n => document.getElementById(P + '-' + n);
+    const T = circleT.im;
+    clearInterval(T.cap); clearInterval(T.cd); clearInterval(T.sec);
+
+    $('title').innerHTML = `<b>${g.t}</b><small>${Math.min(g.n + 1, g.max)}/${g.max} 人在线 · ${g.host} 主持</small>`;
+    const mins = parseInt((g.tag.match(/\d+/) || [0])[0], 10) || 0, total = parseInt(g.dur, 10) || 45;
+    let sec = mins * 60 + 48;
+    const live = $('live');
+    const f = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    const draw = () => { live.innerHTML = `<div class="row"><span class="dot"></span>进行中<span class="time2">${f(sec)} / ${total}:00</span></div><div class="r-prog"><i style="width:${Math.min(100, sec / (total * 60) * 100).toFixed(1)}%"></i></div>`; };
+    draw(); T.sec = setInterval(() => { sec++; draw(); }, 1000);
+
+    const others = Array.from({ length: Math.min(g.n, g.max - 1) }, (_, k) => ({ name: NAMES[(i + k + 1) % NAMES.length], seed: i * 3 + k + 1 }));
+    const participants = [...others, { name: me().name, seed: -1, self: true }];
+    const N = g.max + 1, R = 140, CX = 201, CY = 200;
+    const size = N <= 7 ? 48 : 44;
+    const nodes = [];
+    for (let k = 0; k < N; k++) {
+      const a = -Math.PI / 2 + k * 2 * Math.PI / N;
+      const x = CX + R * Math.cos(a), y = CY + R * Math.sin(a);
+      let inner, cls = 'c-node';
+      if (k === 0) {
+        inner = `<div class="wrap">${g.ai ? dAi(64) : hostAv(g, i, 64)}<b class="role ${g.ai ? 'a' : 'h'}">${g.ai ? 'AI' : '主持'}</b></div><span>${g.host}</span>`;
+        cls += ' host';
+      } else if (k <= participants.length) {
+        const p = participants[k - 1];
+        const nm = p.self ? '我' : p.name;
+        const av = p.self ? idAv(me(), size) : dAv(p.seed, size);
+        const typing = p.self ? `<i class="typing">${TYPING_ICON}<b>正在输入</b></i>` : '';
+        inner = `<div class="wrap">${typing}${av}</div><span>${nm}</span>${p.self ? `<div class="cd180" id="${P}-cd" style="display:none">180秒</div>` : ''}`;
+        if (p.self) cls += ' self';
+      } else {
+        inner = `<div class="c-seat">+</div><span>空位</span>`;
+      }
+      nodes.push(`<div class="${cls}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${inner}</div>`);
+    }
+    $('stage').innerHTML = `<div class="c-ring"></div>
+      <div class="c-center"><div class="stage-chip">阶段 3/3</div><p class="stage-name">自由发言</p><small class="stage-hint">任何人可随时开口</small></div>${nodes.join('')}`;
+
+    // inject choice popup + tip into the phone (once)
+    const phone = $('stage').closest('.phone');
+    let choices = phone.querySelector('.im-choices');
+    if (!choices) {
+      choices = document.createElement('div');
+      choices.className = 'im-choices';
+      choices.innerHTML =
+        `<div class="im-choice" id="im-voice"><i>${MIC_ICON}</i><b>语音</b><small>对麦克风说话</small></div>` +
+        `<div class="im-choice" id="im-text"><i>${KB_ICON}</i><b>文字</b><small>打字，别人看到我在输入</small></div>`;
+      phone.appendChild(choices);
+    }
+
+    const cap = $('cap');
+    let ci = 0;
+    const showCapIdle = () => { cap.classList.remove('im-text'); cap.innerHTML = `<b>自由发言 · 先选输入方式</b><p>不方便说话的场合（比如地铁上），可以改用文字发言。点底部「开始发言」选择本次的输入方式。</p>`; };
+    const showCapVoice = () => { cap.classList.remove('im-text'); cap.innerHTML = `<b>我 正在发言 · 语音</b><p>${CAPS_VOICE[ci++ % CAPS_VOICE.length]}</p>`; };
+    const showCapText = () => {
+      cap.classList.add('im-text');
+      cap.innerHTML = `<b><i class="tag" style="padding:0 6px;background:#fff4e5;color:#d9790b">输入中</i>我 正在用文字发言 · 别人可见</b>
+        <textarea class="im-tinput" maxlength="500" placeholder="写下你想分享的话……">听到大家的分享，我觉得自己不是一个人，谢谢你们。</textarea>
+        <div class="im-count"><span>文字发言 · 其他人看到「正在输入」</span><button class="im-send" id="im-send">发送并结束</button></div>`;
+      $('send').onclick = () => endSpeaking('文字已发送，发言结束');
+    };
+    showCapIdle();
+    T.cap = setInterval(() => { if (mode === 'voice') showCapVoice(); }, 4500);
+
+    // 180s countdown shown once speaking
+    let left = 180;
+    const cdEl = $('cd');
+    const drawCd = () => {
+      if (!cdEl) return;
+      cdEl.textContent = `${left}秒`;
+      cdEl.classList.toggle('danger', left <= 30);
+      cdEl.classList.toggle('warn', left > 30 && left <= 60);
+    };
+
+    const talkBtn = $('talk'), quitBtn = $('quit');
+    const selfNode = () => $('stage').querySelector('.c-node.self');
+    let mode = null; // null | 'voice' | 'text' | 'choosing'
+    const startSpeaking = chosen => {
+      mode = chosen;
+      choices.classList.remove('show');
+      talkBtn.querySelector('span').textContent = '结束发言';
+      selfNode().classList.add('talk');
+      selfNode().classList.toggle('typing', chosen === 'text');
+      if (cdEl) { cdEl.style.display = ''; left = 180; drawCd(); }
+      clearInterval(T.cd);
+      T.cd = setInterval(() => { left = left > 0 ? left - 1 : 180; drawCd(); }, 1000);
+      if (chosen === 'voice') { showCapVoice(); show('已开麦，语音发言中'); }
+      else { showCapText(); show('已切换文字发言，别人能看到你正在输入'); }
+    };
+    const endSpeaking = msg => {
+      mode = null;
+      clearInterval(T.cd);
+      selfNode().classList.remove('talk', 'typing');
+      if (cdEl) cdEl.style.display = 'none';
+      talkBtn.querySelector('span').textContent = '开始发言';
+      showCapIdle();
+      show(msg || '已结束发言');
+    };
+    talkBtn.onclick = () => {
+      if (mode) { endSpeaking('已结束发言'); return; }
+      mode = 'choosing';
+      choices.classList.add('show');
+      show('请选择本次发言方式：语音或文字');
+    };
+    document.getElementById('im-voice').onclick = () => startSpeaking('voice');
+    document.getElementById('im-text').onclick = () => startSpeaking('text');
+    quitBtn.onclick = () => { clearInterval(T.sec); clearInterval(T.cap); clearInterval(T.cd); show('已退出互助会'); };
+  }
+
+  // ----- 选定输入方式后的发言页（语音 / 文字）：我发言中 + 右上角方式角标 -----
+  const VOICE_BADGE_ICON = '<svg viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="#fff" stroke-width="2.2"/><path d="M5 11a7 7 0 0014 0M12 18v3" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  const TEXT_BADGE_ICON = '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" stroke="#fff" stroke-width="2.2"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7 14h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  let curVcI = 3, curTxI = 3;
+  function renderChosen(g, i, kind) { // kind: 'vc' (语音) | 'tx' (文字)
+    const P = kind, T = circleT[P];
+    if (P === 'vc') curVcI = i; else curTxI = i;
+    clearInterval(T.sec); clearInterval(T.cap); clearInterval(T.cd);
+    const $ = n => document.getElementById(P + '-' + n);
+    const isText = P === 'tx';
+
+    $('title').innerHTML = `<b>${g.t}</b><small>${Math.min(g.n + 1, g.max)}/${g.max} 人在线 · ${g.host} 主持</small>`;
+    const mins = parseInt((g.tag.match(/\d+/) || [0])[0], 10) || 0, total = parseInt(g.dur, 10) || 45;
+    let sec = mins * 60 + 48;
+    const live = $('live');
+    const f = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    const draw = () => { live.innerHTML = `<div class="row"><span class="dot"></span>进行中<span class="time2">${f(sec)} / ${total}:00</span></div><div class="r-prog"><i style="width:${Math.min(100, sec / (total * 60) * 100).toFixed(1)}%"></i></div>`; };
+    draw(); T.sec = setInterval(() => { sec++; draw(); }, 1000);
+
+    const others = Array.from({ length: Math.min(g.n, g.max - 1) }, (_, k) => ({ name: NAMES[(i + k + 1) % NAMES.length], seed: i * 3 + k + 1 }));
+    const participants = [...others, { name: me().name, seed: -1, self: true }];
+    const N = g.max + 1, R = 140, CX = 201, CY = 200;
+    const size = N <= 7 ? 48 : 44;
+    const badge = isText ? TEXT_BADGE_ICON : VOICE_BADGE_ICON;
+    const badgeLabel = isText ? '文字' : '语音';
+    const nodes = [];
+    for (let k = 0; k < N; k++) {
+      const a = -Math.PI / 2 + k * 2 * Math.PI / N;
+      const x = CX + R * Math.cos(a), y = CY + R * Math.sin(a);
+      let inner, cls = 'c-node';
+      if (k === 0) {
+        inner = `<div class="wrap">${g.ai ? dAi(64) : hostAv(g, i, 64)}<b class="role ${g.ai ? 'a' : 'h'}">${g.ai ? 'AI' : '主持'}</b></div><span>${g.host}</span>`;
+        cls += ' host';
+      } else if (k <= participants.length) {
+        const p = participants[k - 1];
+        const nm = p.self ? '我' : p.name;
+        const av = p.self ? idAv(me(), size) : dAv(p.seed, size);
+        // 我：发言动效 + 右上角「语音 / 文字」角标 + 180s 倒计时
+        const imode = p.self ? `<i class="imode">${badge}<b>${badgeLabel}</b></i>` : '';
+        inner = `<div class="wrap">${imode}${av}</div><span>${nm}</span>${p.self ? `<div class="cd180" id="${P}-cd">180秒</div>` : ''}`;
+        if (p.self) cls += ' self talk speaking'; // talk=发言光圈动效，speaking=显示方式角标
+      } else {
+        inner = `<div class="c-seat">+</div><span>空位</span>`;
+      }
+      nodes.push(`<div class="${cls}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${inner}</div>`);
+    }
+    $('stage').innerHTML = `<div class="c-ring"></div>
+      <div class="c-center"><div class="stage-chip">阶段 3/3</div><p class="stage-name">自由发言</p><small class="stage-hint">任何人可随时开口</small></div>${nodes.join('')}`;
+
+    const cap = $('cap');
+    if (isText) {
+      // 文字发言：字幕区即输入框，点击呼出键盘
+      let typed = '';
+      const renderField = () => {
+        cap.innerHTML = `<b><i class="tag" style="padding:0 6px;background:#fff4e5;color:#d9790b">输入中</i>我 正在用文字发言 · 别人实时可见</b>
+          <div class="tc-field" id="${P}-field">${typed ? typed : '<span class="ph">点击这里输入文字，别人边看边读……</span>'}</div>`;
+        $('field').onclick = () => { $('kbd').classList.add('show'); };
+      };
+      renderField();
+      T.cap = setInterval(() => {}, 1000);
+      // 键盘按键：追加到输入区（设计示意）
+      $('kbd').querySelectorAll('.key').forEach(key => {
+        if (key.id === P + '-kbd-done') return;
+        key.addEventListener('click', () => {
+          const t = key.textContent.trim();
+          if (t === '⌫') typed = typed.slice(0, -1);
+          else if (t === '空格') typed += ' ';
+          else if (t !== '⇧' && t !== '123') typed += t.toLowerCase();
+          renderField();
+          $('kbd').classList.add('show');
+        });
+      });
+      $('kbd-done').onclick = () => { $('kbd').classList.remove('show'); };
+    } else {
+      let ci = 0;
+      const showCapVoice = () => { cap.innerHTML = `<b><i class="tag" style="padding:0 6px">语音</i>我 正在发言 · 语音（别人可见角标）</b><p>${CAPS_VOICE[ci++ % CAPS_VOICE.length]}</p>`; };
+      showCapVoice();
+      T.cap = setInterval(showCapVoice, 4500);
+    }
+
+    // 180s 倒计时
+    let left = 180;
+    const cdEl = $('cd');
+    const drawCd = () => {
+      if (!cdEl) return;
+      cdEl.textContent = `${left}秒`;
+      cdEl.classList.toggle('danger', left <= 30);
+      cdEl.classList.toggle('warn', left > 30 && left <= 60);
+    };
+    drawCd();
+    T.cd = setInterval(() => { left = left > 0 ? left - 1 : 180; drawCd(); }, 1000);
+
+    $('talk').onclick = () => {
+      clearInterval(T.cap); clearInterval(T.cd);
+      $('stage').querySelector('.c-node.self').classList.remove('talk', 'speaking');
+      if (cdEl) cdEl.style.display = 'none';
+      $('talk').querySelector('span').textContent = '开始发言';
+      if (isText) $('kbd').classList.remove('show');
+      cap.innerHTML = `<b>发言已结束</b><p>我的这一轮发言已结束，其他人可以继续开口。</p>`;
+      show('已结束发言');
+    };
+    $('quit').onclick = () => { clearInterval(T.sec); clearInterval(T.cap); clearInterval(T.cd); show('已退出互助会'); };
+  }
+
   document.querySelectorAll('[data-cv]').forEach(a => a.addEventListener('click', () => {
     const idx = a.dataset.cv === 'ai' ? 6 : 3; renderCircle(GROUPS[idx], idx, 'host');
   }));
@@ -1957,6 +2336,9 @@
     renderHostIntervene(GROUPS[curHostI], curHostI);          // 主持人随时发言（成员发言中）
     renderFreeTalk(GROUPS[curFreeI], curFreeI);               // 自由发言（阶段 3）
     renderFspeak(GROUPS[curFspeakI], curFspeakI);             // 自由发言（我发言中，其他人/主持人举手）
+    renderInputMode(GROUPS[curImI], curImI);                  // 选择输入方式（语音/文字分支页）
+    renderChosen(GROUPS[curVcI], curVcI, 'vc');               // 选语音后：我发言中 + 语音角标
+    renderChosen(GROUPS[curTxI], curTxI, 'tx');               // 选文字后：我发言中 + 文字角标 + 键盘
     formDraw();                                     // 发起页主持人 + 确认弹窗
   }
   drawIdent();
@@ -1990,6 +2372,84 @@
         `<path d="M ${bx - 6} ${by + 9} L ${bx} ${by + 1} L ${bx + 6} ${by + 9}" fill="none" stroke="var(--green)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` +
         `<rect class="tipbg" x="${labelX - 82}" y="${midY - 11}" width="164" height="22" rx="11"/>` +
         `<text class="tip" x="${labelX}" y="${midY + 4}" text-anchor="middle">普通参与者点击「加入」</text>`;
+    }
+    window.addEventListener('load', draw);
+    if (document.readyState === 'complete') draw();
+    window.addEventListener('resize', draw);
+  })();
+
+  /* ---------- 连线：自由发言页 → 右上方「选择输入方式」分支页 ---------- */
+  (function () {
+    const svg = document.getElementById('inputLink');
+    if (!svg) return;
+    const col = document.querySelector('.flow-col');
+    const a = document.getElementById('s-circle-free');   // 自由发言页
+    const b = document.getElementById('s-inputmode');     // 选择输入方式页
+    // 累加 offsetParent 链，得到相对 .flow-col 的布局坐标（不受 stage.zoom 影响）
+    function offsetIn(el) {
+      let x = 0, y = 0, n = el;
+      while (n && n !== col) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+      return { x, y };
+    }
+    function draw() {
+      const pa = offsetIn(a), pb = offsetIn(b);
+      const ax = pa.x + a.offsetWidth / 2, ay = pa.y;              // 自由发言页顶部中心
+      const bx = pb.x + b.offsetWidth / 2, by = pb.y + b.offsetHeight; // 分支页底部中心
+      const midY = (ay + by) / 2;
+      const d = `M ${ax} ${ay} V ${midY} H ${bx} V ${by}`;
+      const labelX = (ax + bx) / 2;
+      svg.setAttribute('width', col.scrollWidth);
+      svg.setAttribute('height', col.scrollHeight + 40);
+      svg.innerHTML =
+        `<path class="halo" d="${d}"/>` +
+        `<path class="link" d="${d}"/>` +
+        `<path d="M ${bx - 6} ${by - 9} L ${bx} ${by - 1} L ${bx + 6} ${by - 9}" fill="none" stroke="var(--green)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<rect class="tipbg" x="${labelX - 74}" y="${midY - 11}" width="148" height="22" rx="11"/>` +
+        `<text class="tip" x="${labelX}" y="${midY + 4}" text-anchor="middle">点「开始发言」选择方式</text>`;
+    }
+    window.addEventListener('load', draw);
+    if (document.readyState === 'complete') draw();
+    window.addEventListener('resize', draw);
+  })();
+
+  /* ---------- 连线：「选择输入方式」页 → 语音页 / 文字页 ---------- */
+  (function () {
+    const svg = document.getElementById('choiceLink');
+    if (!svg) return;
+    const col = document.querySelector('.flow-col');
+    const a = document.getElementById('s-inputmode');
+    const vc = document.getElementById('s-voice');
+    const tx = document.getElementById('s-text');
+    function offsetIn(el) {
+      let x = 0, y = 0, n = el;
+      while (n && n !== col) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+      return { x, y };
+    }
+    function arrow(x, y, up) {
+      if (up) return `<path d="M ${x - 6} ${y + 6} L ${x} ${y} L ${x + 6} ${y + 6}" fill="none" stroke="var(--green)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+      return `<path d="M ${x - 6} ${y - 6} L ${x} ${y} L ${x - 6} ${y + 6}" fill="none" stroke="var(--green)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    function draw() {
+      const pa = offsetIn(a), pv = offsetIn(vc), pt = offsetIn(tx);
+      // 语音页与源页同高：水平直连（选择方式 → 语音）
+      const vx1 = pa.x + a.offsetWidth, vy = pa.y + 62, vx2 = pv.x;
+      const dv = `M ${vx1} ${vy} H ${vx2}`;
+      // 文字页与源页同高、在语音页右侧：从三页底部下方绕行，再上行进入文字页，避免穿过页面与下方分支线
+      const sx = pa.x + a.offsetWidth / 2, sy = pa.y + a.offsetHeight;
+      const ex = pt.x + tx.offsetWidth / 2, ey = pt.y + tx.offsetHeight;
+      const ry = Math.max(sy, ey) + 70;
+      const dt = `M ${sx} ${sy} V ${ry} H ${ex} V ${ey}`;
+      const mx = (sx + ex) / 2;
+      const vLabelX = (vx1 + vx2) / 2;
+      svg.setAttribute('width', Math.max(col.scrollWidth, 6250));
+      svg.setAttribute('height', col.scrollHeight + 40);
+      svg.innerHTML =
+        `<path class="halo" d="${dv}"/><path class="link" d="${dv}"/>` + arrow(vx2, vy) +
+        `<path class="halo" d="${dt}"/><path class="link" d="${dt}"/>` + arrow(ex, ey, true) +
+        `<rect class="tipbg" x="${vLabelX - 42}" y="${vy - 24}" width="84" height="22" rx="11"/>` +
+        `<text class="tip" x="${vLabelX}" y="${vy - 9}" text-anchor="middle">选语音</text>` +
+        `<rect class="tipbg" x="${mx - 42}" y="${ry - 24}" width="84" height="22" rx="11"/>` +
+        `<text class="tip" x="${mx}" y="${ry - 9}" text-anchor="middle">选文字</text>`;
     }
     window.addEventListener('load', draw);
     if (document.readyState === 'complete') draw();
