@@ -44,6 +44,19 @@
   }
   .phone.home { background: var(--home-bg); }
 
+  /* 已废弃页面：手绘红色叉号覆盖整个 Home 手机 */
+  .deprecated-phone { position: relative; width: 402px; height: 874px; }
+  .deprecated-x {
+    position: absolute; left: 0; top: 0; width: 402px; height: 874px;
+    z-index: 20; pointer-events: none; overflow: visible;
+  }
+  .deprecated-x path {
+    fill: none; stroke: #ff3b5c; stroke-width: 4.4px;
+    stroke-linecap: round; stroke-linejoin: round;
+    filter: drop-shadow(0 0 1px rgba(255, 59, 92, .35));
+  }
+  .deprecated-x path:last-child { stroke-width: 4px; opacity: .96; }
+
   /* status bar */
   .time { position: absolute; left: 48px; top: 17px; font-size: 17px; font-weight: 600; color: #000; }
   .island { position: absolute; left: 138px; top: 11px; width: 126px; height: 37px; border-radius: 19px; background: #000; }
@@ -162,6 +175,10 @@
   .l-header { position: absolute; left: 20px; top: 56px; height: 36px; display: flex; align-items: center; gap: 6px; }
   .l-back { width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .l-title { font-size: 20px; font-weight: 600; margin-left: 4px; }
+  /* Group List 顶部不再显示分类，统一显示当前头像 + 昵称 */
+  .l-me { display: flex; align-items: center; gap: 8px; margin-left: 4px; min-width: 0; }
+  .l-me .avatar { width: 28px; height: 28px; flex: none; overflow: hidden; }
+  .l-me b { font-size: 16px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .l-search { position: absolute; left: 258px; top: 56px; width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .chips { position: absolute; left: 20px; right: 20px; top: 108px; display: flex; gap: 8px; }
   .chip {
@@ -532,6 +549,9 @@
   .f-card h5 i { font-style: normal; color: #d93a2f; margin-left: 2px; }
   .f-chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .f-chips .chip { height: 34px; }
+  .f-subwrap { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .f-sublabel { display: block; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .f-sub .chip { height: 30px; font-size: 13px; padding: 0 10px; }
   .f-input, .f-ta, .f-sel { width: 100%; border: 1px solid var(--line); background: var(--home-bg); border-radius: 12px; padding: 0 12px; font-size: 15px; font-family: inherit; color: var(--ink); outline: none; }
   .f-input, .f-sel { height: 44px; }
   .f-ta { height: 72px; padding: 10px 12px; resize: none; line-height: 1.5; font-size: 14px; }
@@ -1003,6 +1023,7 @@
   <!-- ===== 3. Home ===== -->
   <div class="screen-wrap">
     <div class="screen-label">Home</div>
+    <div class="deprecated-phone">
     <div class="phone home" id="s-home">
       <div class="time">9:41</div><div class="island"></div>
       <svg class="signal" width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#000"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#000"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#000"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#000"/></svg>
@@ -1030,6 +1051,12 @@
       </div>
       <div class="home-ind"></div>
     </div>
+    <!-- 废弃标记：手绘红色叉号，覆盖整张手机卡片 -->
+    <svg class="deprecated-x" viewBox="0 0 402 874" aria-hidden="true">
+      <path d="M 28 -8 L 374 882"/>
+      <path d="M 374 -8 L 30 882"/>
+    </svg>
+    </div>
   </div>
 
   <div class="arrow">
@@ -1047,7 +1074,10 @@
 
       <div class="l-header">
         <div class="l-back" data-go="s-home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div class="l-title">戒烟</div>
+        <div class="l-me">
+          <div class="avatar" data-me-avatar></div>
+          <b data-me-name></b>
+        </div>
       </div>
       <div class="l-search" data-toast="搜索互助会"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#1A1A1A" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/></svg></div>
 
@@ -1168,7 +1198,11 @@
       </div>
       <div class="f-scroll" id="f-scroll">
         <div class="f-card"><h5>类别<i>*</i></h5>
-          <div class="f-chips" id="f-cat"></div></div>
+          <div class="f-chips" id="f-cat"></div>
+          <div class="f-subwrap" id="f-subwrap">
+            <small class="f-sublabel">具体主题</small>
+            <div class="f-chips f-sub" id="f-sub"></div>
+          </div></div>
         <div class="f-card"><h5>主题<i>*</i><small id="f-cnt">0/24</small></h5>
           <input class="f-input" id="f-title" maxlength="24" placeholder="一句话说明这场互助会聊什么">
           <textarea class="f-ta" id="f-desc" maxlength="120" placeholder="简介（选填）：说说规则、适合谁参加" style="margin-top:10px"></textarea></div>
@@ -2010,8 +2044,8 @@
   function renderOpening(g, i) {
     curOpeningI = i;
     const people = Array.from({ length: g.n }, (_, k) => ({ name: NAMES[(i + k + 1) % NAMES.length], seed: i * 3 + k + 1 }));
-    const cat = g.cat || '戒烟';
-    const catPair = CAT_G[cat] || CAT_G['戒烟'];
+    const cat = groupCatLabel(g);
+    const catPair = CAT_G[g.cat] || CAT_G['负面情绪'];
     document.getElementById('o-title').innerHTML = `<b>互助会开场</b><small>${g.t}</small>`;
     document.getElementById('o-main').innerHTML = `
       <div class="o-host">
@@ -2070,7 +2104,6 @@
     const el = document.createElement('article');
     el.className = `g-card ${g.s}`; el.dataset.s = g.s;
     if (g.mine) el.dataset.mine = '1';
-    if (g.cat && g.cat !== '戒烟') el.dataset.off = '1';
     // WeChat-style avatars (rounded squares) clustered together in the cover
     const PERSON = '<svg width="60%" height="60%" viewBox="0 0 24 24" fill="#fff" fill-opacity=".92"><circle cx="12" cy="8.5" r="4.2"/><path d="M3.5 21c0-4.6 3.8-7.2 8.5-7.2s8.5 2.6 8.5 7.2z"/></svg>';
     // 封面里的成员头像也跟随状态色系（同色深浅区分不同成员），不再出现红 / 蓝 / 紫 / 青绿
@@ -2182,9 +2215,30 @@
   const me = () => ID.sel === 'wx' ? ID.wx : ID.sel === 'existing' ? ID.existing : ID.fresh;
   const hostAv = (g, i, size) => g.mine && !g.ai ? idAv(me(), size) : dAv(i * 3, size);
   // ----- 发起互助会 (create form) -----
-  const F = { cat:'戒烟', max:8, host:'me', style:'温柔陪伴', mode:'circle', when:'now', dur:45 };
-  const CATS = ['戒烟','戒酒','戒赌','戒网瘾','其他'];
-  const CAT_G = { '戒烟':['#2fbf71','#0b8f55'], '戒酒':['#d9a441','#9a6410'], '戒赌':['#e0645f','#a02c28'], '戒网瘾':['#6b7cf5','#3a45b8'], '其他':['#9a88d0','#6150a3'] };
+  const F = { cat:'负面情绪', sub:'焦虑', max:8, host:'me', style:'温柔陪伴', mode:'circle', when:'now', dur:45 };
+  const CAT_TREE = {
+    '负面情绪': ['焦虑','心情低落','内耗','抑郁','情绪调节'],
+    '想改掉的习惯': ['吸烟','饮酒','网瘾','冲动消费','情绪化进食','拖延'],
+    '睡眠': ['入睡困难','早醒','熬夜与作息','放松练习'],
+    '爱情': ['相处与沟通','失恋','脱单'],
+    '婚姻家庭': ['夫妻相处','双方父母','我和爸妈','亲子育儿'],
+    '职场': ['工作压力','职业迷茫','同事关系'],
+    '学习': ['学习方法','语言','备考','师生关系'],
+    '健康': ['健身','饮食','疾病'],
+    '兴趣爱好': ['读书','旅行'],
+    '宠物': ['新手养宠','宠物健康']
+  };
+  const CAT_G = {
+    '负面情绪':['#7b8ff5','#4a5ac9'], '睡眠':['#6fb6f2','#2f7fc4'],
+    '爱情':['#f08ab2','#c94f83'], '婚姻家庭':['#d79ae8','#9b5fb8'],
+    '职场':['#5fc9b6','#208f7d'], '学习':['#a6c8ee','#5a82bd'],
+    '健康':['#8fd08a','#3c9a4f'], '兴趣爱好':['#9a8ad8','#5f4fae'],
+    '想改掉的习惯':['#8fa3b8','#5a6f85'], '宠物':['#e0b078','#b8813b'],
+    '戒烟':['#2fbf71','#0b8f55'], '戒酒':['#d9a441','#9a6410'], '戒赌':['#e0645f','#a02c28'], '戒网瘾':['#6b7cf5','#3a45b8'], '其他':['#9a88d0','#6150a3']
+  };
+  const catLabel = () => (F.sub && F.sub !== F.cat ? `${F.cat} · ${F.sub}` : F.cat);
+  const groupCatLabel = g => !g.cat ? '想改掉的习惯 · 吸烟'
+    : (g.sub && g.sub !== g.cat ? `${g.cat} · ${g.sub}` : g.cat);
   const $ = id => document.getElementById(id);
   const pad2 = n => String(n).padStart(2, '0');
   const NOW_MIN = 9 * 60 + 41;
@@ -2203,7 +2257,10 @@
     return { startMin, dayOff, label, ok: !(dayOff === 0 && startMin <= NOW_MIN) };
   }
   function formDraw() {
-    mkChips($('f-cat'), CATS, F.cat, v => { F.cat = v; formDraw(); });
+    mkChips($('f-cat'), Object.keys(CAT_TREE), F.cat, v => { F.cat = v; F.sub = CAT_TREE[v][0]; formDraw(); });
+    const subs = CAT_TREE[F.cat] || [];
+    $('f-subwrap').style.display = subs.length ? 'block' : 'none';
+    mkChips($('f-sub'), subs, F.sub, v => { F.sub = v; formDraw(); });
     $('f-max').innerHTML = `${F.max}<small>人</small>`;
     $('f-minus').disabled = F.max <= 2;
     $('f-plus').disabled = F.max >= 8;
@@ -2252,7 +2309,7 @@
     c.insertAdjacentHTML('beforeend', `
       <div class="c-mask"><div class="c-dlg">
         <div class="hd">确认发布互助会？</div><div class="sb">发布后其他人就能看到并加入，请再核对一下</div>
-        <div class="ban" style="background:linear-gradient(145deg,${CAT_G[F.cat][0]},${CAT_G[F.cat][1]})"><b>${$('f-title').value.trim() || '（还没填写主题）'}</b><small>${F.cat} · 圆桌</small></div>
+        <div class="ban" style="background:linear-gradient(145deg,${CAT_G[F.cat][0]},${CAT_G[F.cat][1]})"><b>${$('f-title').value.trim() || '（还没填写主题）'}</b><small>${catLabel()} · 圆桌</small></div>
         <div class="rows">
           <div class="rw"><span>主持人</span><b>${hostTxt}</b></div>
           <div class="rw"><span>参与人数</span><b>最多 ${F.max} 人</b></div>
@@ -2273,7 +2330,7 @@
     const defDesc = F.host === 'ai' ? `AI 主持人小暖（${F.style}风格）全程陪伴，欢迎加入。` : '欢迎加入，大家轮流分享，互相支持，不评判、不说教。';
     GROUPS.push({ s: live ? 'live' : 'soon', t: title, host: '小暖', ai: F.host === 'ai', mode: 'circle',
       n: 1, max: F.max, tag: live ? '刚刚开始' : t.label, when: live ? '进行中 · 刚刚开始' : t.label, dur: F.dur + ' 分钟',
-      d: $('f-desc').value.trim() || defDesc, cat: F.cat, mine: true });
+      d: $('f-desc').value.trim() || defDesc, cat: F.cat, sub: F.sub, mine: true });
     if (F.host === 'me') Object.defineProperty(GROUPS[idx], 'host', { get: () => me().name });
     if (!live) ETA[idx] = Math.max(60, t.dayOff * 86400 + (t.startMin - NOW_MIN) * 60);
     renderList();
@@ -2300,7 +2357,7 @@
     }
   }
   // pre-filled sample theme so the confirm dialog is clickable in the prototype
-  const SAMPLE_TITLE = '今晚一起扛住烟瘾';
+  const SAMPLE_TITLE = '今晚聊聊怎么松下来';
   function resetForm() { $('f-title').value = SAMPLE_TITLE; $('f-desc').value = ''; $('f-cnt').textContent = `${SAMPLE_TITLE.length}/24`; renderConfirm(); }
   resetForm();
   formDraw();
@@ -2326,6 +2383,13 @@
     const av = $('me-avatar'), nm = $('me-name');
     if (av) { av.innerHTML = idAv(m, 36); av.style.background = 'transparent'; }
     if (nm) nm.textContent = m.name;
+    // Group List 及同款列表页：分类标题换成当前头像 + 昵称
+    document.querySelectorAll('.l-me').forEach(el => {
+      const lav = el.querySelector('[data-me-avatar]');
+      const lnm = el.querySelector('[data-me-name]');
+      if (lav) { lav.innerHTML = idAv(m, 28); lav.style.background = 'transparent'; }
+      if (lnm) lnm.textContent = m.name;
+    });
     renderList();                                   // 列表卡片主持人昵称
     renderResult(resultFresh);                      // 发布结果页（列表镜像）
     renderDetail(GROUPS[curDetailI], curDetailI);   // 详情页主持人
